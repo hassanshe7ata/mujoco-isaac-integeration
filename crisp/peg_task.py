@@ -3,7 +3,7 @@
 Runs INSIDE the stack container (./fr3 run peg_task.py), staged there by crisp/stage.py. It only publishes targets
 the way every ASU script does (lab_common on crisp_py), so ASU's workspace, speed caps and safety gate apply.
 It uses the TRUE peg pose from the simulator (/tf object/peg): it is a scripted demonstration, not a policy.
-It records nothing (the recording system is archived; see ARCHIVE.md in ~/Desktop/mujoco-isaac-recording-archive).
+It records nothing (recording is two-stage: the VLA stack records states, `./run.sh replay` renders).
 """
 import json
 import time

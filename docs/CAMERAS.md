@@ -120,5 +120,3 @@ state and action features when fine-tuning.
 ## Not done
 
 * No camera publishes a ROS topic yet; cameras are to be rendered in a second stage from recorded states.
-* The archived recording copy (`~/Desktop/mujoco-isaac-recording-archive`) still has the D405 lens and no environment
-  camera.

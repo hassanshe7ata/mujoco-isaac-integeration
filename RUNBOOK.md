@@ -35,8 +35,7 @@ Either may be started first. RViz is placed on the right, Isaac on the left.
 
 **Stop:** `Ctrl-C` in terminal 1 stops the stack; closing the Isaac window stops Isaac. `scripts/stop.sh` stops both.
 
-Nothing is recorded. The recording system is archived in `~/Desktop/mujoco-isaac-recording-archive` (see its
-`ARCHIVE.md`), for the VLA stack integration.
+Nothing is recorded here: recording is two-stage (see "Two-stage recording" below); the VLA stack records states, this project renders.
 
 ## The twin as a service (for stacks, e.g. the VLA stack)
 

@@ -6,8 +6,8 @@ Nodes, topics and `rqt_graph` pictures are in [ROS_INTERFACES.md](ROS_INTERFACES
 ## Verdict
 
 One mode: MuJoCo headless with RViz and Isaac windows, started by `scripts/stack.sh` and `scripts/isaac.sh`. The
-scripted task and manual control work in it. Nothing is recorded; the recording system is archived in
-`~/Desktop/mujoco-isaac-recording-archive` for the VLA stack integration.
+scripted task and manual control work in it. Recording is two-stage: the VLA stack records states, this project renders them (`./run.sh replay`).
+The old recording copy was deleted on 6 Dec 2026.
 
 ## Verified on the current two-command setup (5 December)
 
