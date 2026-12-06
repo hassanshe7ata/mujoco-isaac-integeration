@@ -71,6 +71,17 @@ With `--publish` the rows are not written but PUBLISHED in lockstep (cameras, `/
 recorder's `/replay/ack`): start the VLA stack's `vla rec-replay` first; it writes the LeRobot dataset directly (about 5 MB per 30 s episode).
 One picture per recorded row, stamps kept in `index.json`. About 5 frames per second for the two cameras. Needs the GPU; the stack need not run.
 
+## Live cameras (closed-loop policy tests)
+
+```bash
+scripts/serve.sh [seed]            # terminal 1
+./run.sh cameras [--subframes 1]   # terminal 2: headless Isaac publishes /camera/d405/color/image_raw and /camera/d435/color/image_raw
+```
+
+Measured: 8.4 Hz with `--subframes 1` (5.1 Hz at the default 4), pictures about 100 ms old (200 ms at 4). The VLA stack drops images older
+than 0.2 s, so use `--subframes 1`. Images are large: subscribers must be **reliable** (the VLA container sets `VLA_IMAGE_QOS=reliable`);
+best-effort loses UDP fragments on loopback. Not together with `replay --publish` (same topics). Recording stays two-stage.
+
 ## Other scripts
 
 | Script | What it does |

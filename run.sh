@@ -9,6 +9,7 @@
 #   ./run.sh serve [seed]           the twin as a service: headless stack + /twin/reset, /twin/status, /twin/episode_result, /twin/health
 #   ./run.sh record-states OUT.npz SECONDS   reference stage-1 recorder (twin/record_states.py)
 #   ./run.sh replay EPISODE.npz [OUTDIR]     stage 2: recorded states -> RGB pictures of both cameras (no physics)
+#   ./run.sh cameras                         headless live cameras from the running twin (/camera/d405, /camera/d435), for closed-loop tests
 #   ./run.sh conform [seconds]      check the running twin against contract/twin_contract.yaml
 #   ./run.sh up [seed]              headless stack only (used by the agent)
 #   ./run.sh down                   stop the stack
@@ -178,6 +179,15 @@ case "$cmd" in
     mj "python3 crisp/replay_poses.py $(rel "$out")/episode.npz $(rel "$out")/poses.npz" || exit 1
     mj "python3 crisp/bridge.py --export-only"
     isaac_python "$HERE/isaac/replay_render.py" "$out/poses.npz" "$out" "$@" 2>&1 | grep -E "^(RENDER|REPLAY|Traceback|AssertionError|.*Error)" ;;
+  cameras)  # headless Isaac live cameras: /camera/d405/... and /camera/d435/... from the running twin (closed-loop tests; not with replay)
+    need_setup; mkdir -p "$HERE/output/live"; rm -f "$HERE/output/live/stop"
+    [ -f "$STACK/scripts/peg_scene.json" ] || mj "python3 crisp/stage.py --seed 0"
+    stop_bridge; mj "python3 crisp/bridge.py --export-only"
+    trap 'touch "$HERE/output/live/stop"; stop_bridge' EXIT
+    trap 'exit 130' INT TERM
+    MJ_NAME="$BRIDGE" mj "source /opt/ros/jazzy/setup.bash && exec python3 -u crisp/bridge.py" > "$HERE/output/bridge.log" 2>&1 < /dev/null &
+    echo "headless live cameras (log: output/live_cameras.log); Ctrl-C stops"
+    isaac_python "$HERE/isaac/live_cameras.py" "$@" > "$HERE/output/live_cameras.log" 2>&1 < /dev/null ;;
   conform) mj "source /opt/ros/jazzy/setup.bash && python3 -u twin/conformance.py $*" ;;
   smoke) mj "source /opt/ros/jazzy/setup.bash && python3 -u twin/smoke_test.py $*" ;;
   up) up "${1:-0}" ;;

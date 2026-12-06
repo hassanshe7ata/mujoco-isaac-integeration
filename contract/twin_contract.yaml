@@ -51,3 +51,9 @@ replay:                                     # implemented: ./run.sh replay EPISO
   cameras:
     - {name: d405 (wrist),                     width: 848, height: 480, fx: 446.8, fy: 446.8, cx: 424, cy: 240, note: "D405 datasheet 87 deg, not a per-unit calibration"}
     - {name: d435 (overhead = environment camera), width: 640, height: 480, fx: 615, note: "assumed D435 colour values"}
+
+live_cameras:                               # implemented: ./run.sh cameras [--subframes 1]  (closed-loop tests; mutually exclusive with replay --publish)
+  topics: ["/camera/d405/color/image_raw (rgb8 848x480)", "/camera/d435/color/image_raw (rgb8 640x480)"]
+  qos: "publisher reliable; subscribers must be reliable (best-effort loses fragments of 1 MB images over UDP loopback)"
+  measured: "8.4 Hz, picture age ~100 ms at --subframes 1; 5.1 Hz, ~200 ms at the default 4"
+  stamp: "header.stamp = the joint-state stamp the picture shows"
