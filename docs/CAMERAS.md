@@ -7,7 +7,7 @@
 | Colour image | 848 x 480, fx = fy = 612.3, centre (424, 240), no distortion |
 | Field of view | 69.4 x 42.8 deg (D435 colour datasheet: 69.4 x 42.5) |
 | Mounting | unchanged: fixed to the hand, at the pose fitted earlier to your reference view |
-| Where to change | `config/scene.yaml` (`camera:`); `Isaac_Lab/config/lab_config.yaml` (`cameras.wrist_d405.horizontal_fov_deg`) |
+| Where to change | `config/scene.yaml` (`camera:`) |
 
 Names in code and topics still say `d405`. These are datasheet values: replace them with your unit's `camera_info`.
 
@@ -122,7 +122,6 @@ state and action features when fine-tuning.
 
 ## Not done
 
-* No camera publishes a ROS topic in the physics project (recording belongs to your VLA stack). `Isaac_Lab` publishes
-  the wrist camera with the D435 values; it does not publish the environment camera.
+* No camera publishes a ROS topic yet; cameras are to be rendered in a second stage from recorded states.
 * The archived recording copy (`~/Desktop/mujoco-isaac-recording-archive`) still has the D405 lens and no environment
   camera.

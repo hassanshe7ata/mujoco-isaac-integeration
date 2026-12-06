@@ -1,0 +1,39 @@
+# Twin contract v0.1 (DRAFT: values marked ? are not yet agreed or measured).
+# Single source of truth for what any stack may rely on. The conformance checker and the docs are generated from it.
+contract_version: "0.1"
+ros:
+  domain_id: 89
+  rmw: rmw_cyclonedds_cpp
+  dds_config: config/cyclone_lo.xml        # every stack container uses this file (loopback, unicast peers)
+  distro: jazzy
+  time: wall                                # no /clock; stamps are wall time
+
+state:                                      # published by the physics side, 8 values: 7 arm joints + 1 gripper
+  - {name: /franka/joint_states,          type: sensor_msgs/JointState, qos: {reliability: reliable},    rate_hz: 700, max_age_ms: 10, note: "7 arm joints fr3_joint1..7"}
+  - {name: /franka_gripper/joint_states,  type: sensor_msgs/JointState, qos: {reliability: reliable},    rate_hz: 97,  max_age_ms: 10, note: "fingers; opening = sum of both"}
+  - {name: /joint_states,                 type: sensor_msgs/JointState, qos: {reliability: reliable},    rate_hz: 100?, max_age_ms: 10, note: "arm + fingers merged; what local_vla_node reads"}
+  - {name: /current_pose,                 type: geometry_msgs/PoseStamped, qos: {reliability: best_effort}, rate_hz: 250, max_age_ms: 10}
+  - {name: /mj/body_tf,                   type: tf2_msgs/TFMessage,     qos: {reliability: best_effort}, rate_hz: 30,  max_age_ms: 20, note: "pose of every MuJoCo body incl. loose parts; recorded for replay"}
+
+commands:                                   # what stacks send; all go through the safety gate
+  - {name: /safety_gate/follow_joint_trajectory, type: control_msgs/action/FollowJointTrajectory}
+  - {name: /target_joint,                        type: sensor_msgs/JointState}
+  - {name: /target_pose,                         type: geometry_msgs/PoseStamped}
+  - {name: /gripper/gripper_position_controller/commands, type: std_msgs/Float64MultiArray, note: "VLA bridge: 0 close, 1 open. Not yet verified against the MuJoCo hand ?"}
+  - {name: /franka_gripper/grasp,                type: franka_msgs/action/Grasp}
+  - {name: /franka_gripper/move,                 type: franka_msgs/action/Move}
+  - {name: /safety_gate/reset,                   type: std_srvs/srv/Trigger}
+
+lifecycle:                                  # TO BUILD: owned by the twin, called by the VLA supervisor
+  - {name: /twin/reset,           type: "custom: seed:int32 -> ok:bool, message:string"}
+  - {name: /twin/status,          type: "custom: state(IDLE|RUNNING|TRIPPED|RESETTING), seed, sim_time, gate_status"}
+  - {name: /twin/episode_result,  type: "custom: success:bool, depth_mm, tilt_deg, offset_mm"}
+  - {name: /twin/health,          type: "custom: heartbeat from the conformance node, 1 Hz: per-topic rate/age/QoS OK flags"}
+
+replay:                                     # TO BUILD: stage 2 of recording. No physics: recorded states set the Isaac scene directly
+  input: "recorded joint states (8) + /mj/body_tf, original stamps"
+  output: "RGB frames, original stamps + frame index"
+  cameras:
+    - {name: /camera/d405/color/image_raw, frame: wrist,  width: 848, height: 480, intrinsics: "see camera note"}
+    - {name: /camera/d435/color/image_raw, frame: overhead (environment camera), width: 640, height: 480, fx: 615}
+  camera_note: "OPEN: scene.yaml uses D435 datasheet values (fx=fy=612.3, 69.4 deg) for the wrist; owner says they match the D405. Needs the unit's camera_info."

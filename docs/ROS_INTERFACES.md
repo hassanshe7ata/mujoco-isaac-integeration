@@ -122,42 +122,5 @@ Each topic measured alone for 6 s with a Python best-effort subscriber.
 `ros2 interface show` for every message and action above: [ros/interfaces.txt](ros/interfaces.txt).
 `ros2 node info` for every node (publishers, subscribers, services, actions): [ros/node_info.txt](ros/node_info.txt).
 
-The physics project publishes **no camera topic**: the Isaac window shows the wrist D405 only. Camera publishing and
-recording were archived for the VLA stack integration (`~/Desktop/mujoco-isaac-recording-archive`).
-
-## 2. Isaac_Lab project (its own action graphs, ROS 2 Humble, Fast DDS)
-
-rqt_graph does not draw these publishers (OmniGraph's node names begin with `_`, which ROS treats as hidden), so this
-picture is drawn from the same ROS queries. Node details: [ros/isaac_lab_node_info.txt](ros/isaac_lab_node_info.txt).
-
-![Isaac_Lab topics](ros/isaac_lab_graph.png)
-
-| Topic | Type | Direction | What it carries |
-|---|---|---|---|
-| `/camera/camera/color/camera_info` | `sensor_msgs/CameraInfo` | Isaac publishes | colour intrinsics |
-| `/camera/camera/color/image_rect_raw` | `sensor_msgs/Image` | Isaac publishes | D405 colour 848x480 |
-| `/camera/camera/depth/camera_info` | `sensor_msgs/CameraInfo` | Isaac publishes | depth intrinsics |
-| `/camera/camera/depth/image_rect_raw` | `sensor_msgs/Image` | Isaac publishes | depth, 32FC1 metres |
-| `/camera/camera/depth/points` | `sensor_msgs/PointCloud2` | Isaac publishes | point cloud |
-| `/clock` | `rosgraph_msgs/Clock` | Isaac publishes | simulation time |
-| `/isaac_joint_commands` | `sensor_msgs/JointState` | Isaac subscribes | joint targets into Isaac |
-| `/isaac_joint_states` | `sensor_msgs/JointState` | Isaac publishes | joint states out of Isaac |
-| `/tf_static` | `tf2_msgs/TFMessage` | Isaac publishes | fr3_hand -> camera_color_optical_frame |
-
-### The wrist camera action graph (`/World/ActionGraphs/ROS_D405`)
-
-Since the camera change it publishes D435 lens values (848x480, fx = fy = 612.3); names still say `d405`.
-
-```
-OnPlaybackTick -> RunOnce -> IsaacCreateRenderProduct (848x480, cameraPrim = .../fr3_hand/d405_optical_frame/D405)
-                                 |-> ROS2CameraHelper  rgb        -> color/image_rect_raw
-                                 |-> ROS2CameraHelper  depth      -> depth/image_rect_raw
-                                 |-> ROS2CameraHelper  depth_pcl  -> depth/points
-                                 |-> ROS2CameraInfoHelper x2      -> color/camera_info, depth/camera_info
-OnPlaybackTick -> ROS2PublishRawTransformTree (static)            -> tf_static: fr3_hand -> camera_color_optical_frame
-```
-
-The graph only renders and publishes. The camera prim has no rigid body, mass or joint: it is a child of the
-`d405_optical_frame` transform under `fr3_hand`. The URDF masses (holder 26.8 g, D405 58 g) sit on `camera_holder_link`
-and `d405_camera_link`, joined by fixed joints inside the articulation. Under random target jumps (joint speeds up to
-5.2 rad/s) the camera's pose in the hand changed by 0.000 mm.
+The twin publishes **no camera topic** yet: the Isaac window shows the wrist camera only. Cameras are rendered in a
+second stage from recorded states (see the twin contract, `contract/`).

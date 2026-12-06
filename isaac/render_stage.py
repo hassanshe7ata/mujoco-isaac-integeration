@@ -13,7 +13,7 @@ from pxr import Gf, Sdf, Usd, UsdGeom, UsdLux, UsdPhysics
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "isaac" / "lab"))
 
-from lab_environment import build_environment      # noqa: E402  (copied from Isaac_Lab)
+from lab_environment import build_environment      # noqa: E402  (this project's isaac/lab)
 from usd_helpers import Builder                    # noqa: E402
 
 CAMERA = "/World/mj/hand/D405"
@@ -174,7 +174,7 @@ def build(model_path):
     R = quat_xyzw_to_mat(c["optical_quat_xyzw"]) @ np.diag([1.0, -1.0, -1.0])      # ROS optical -> USD camera
     _pose(cam, R.T, c["optical_xyz"])
     assert abs(c["cx"] - c["width"] / 2) < 1e-6 and abs(c["cy"] - c["height"] / 2) < 1e-6, \
-        "off-centre intrinsics need the OpenCV lens model (see Isaac_Lab compose_stage.py)"
+        "off-centre intrinsics need the OpenCV lens model"
     for name, (eye, target, focal) in FIXED.items():
         fixed = _camera(stage, f"/World/Cameras/{name}", 848, 480, focal, 36.0, (0.05, 50.0))
         eye, target = np.array(eye), np.array(target)
