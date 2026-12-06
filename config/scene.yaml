@@ -1,0 +1,96 @@
+# Scenario and bridge settings. SI units. "MuJoCo frame": origin at the robot base on the table top,
+# +x robot forward, +y robot left, +z up. Isaac world = MuJoCo frame raised by isaac_offset.
+# [measured] your numbers / current lab   [assumed] chosen for this demo, replace with your real parts
+
+physics:
+  # The robot model, controllers and safety limits are the ASU-FR3 repository's, fetched by ./run.sh setup into build/asu
+  asu_repo: https://github.com/MohamedMSamy/ASU-FR3.git
+  asu_commit: d281737
+  model: build/asu/models/fr3_fric_gravcomp_v9f.xml   # v8f identified arm + custom fin-ray gripper
+  scene: build/asu/models/scene_fric_gravcomp_v9f.xml
+  timestep: 0.001
+isaac_offset: [0.0, 0.0, 0.90]       # [measured] table height
+
+appearance:                          # looks only (Isaac); physics is untouched
+  model_grey: 0.2                    # the MuJoCo model calls this colour "black"; drawn as-is it looks grey
+  black: [0.012, 0.012, 0.013]       # what is black on your robot: its bands, the gripper fingers and screws
+  screw_metal: [0.045, 0.045, 0.048] # the finger bolts: black metal
+  # one finger's bolts are modelled the other way round (nut and thread towards the wrist camera): drawn mirrored
+  # through that finger's bracket, so both show their heads
+  flip_screws: {mesh: custom_finger_1_screws, through: custom_finger_1_bracket}
+  recolor:
+    hand_3: [0.92, 0.92, 0.92]                 # the Franka Hand shell is dark in the MuJoCo model, white on your robot
+    custom_camera_holder: [0.92, 0.92, 0.92]   # white camera holder, as on your robot
+
+camera:                              # wrist camera: the lab's RealSense D435 colour lens (69.4 x 42.5 deg); D405 body mesh kept
+  body: hand
+  width: 848
+  height: 480
+  fx: 612.3                          # [datasheet] D435 colour at 848x480; use your unit's camera_info when you have it
+  fy: 612.3
+  cx: 424.0
+  cy: 240.0
+  optical_xyz: [0.0434, -0.0083, 0.0599]             # ROS optical frame in the hand
+  optical_quat_xyzw: [-0.241508, -0.211119, 0.686394, 0.652661]
+
+environment_camera:                  # fixed camera framing the work table: in front of it, looking back toward the robot
+  eye: [0.99, 0.0, 0.52]             # MuJoCo frame: 0.99 m in front of the base (0.17 m past the table edge), 0.52 m above it
+  target: [0.48, 0.0, 0.05]          # about 43 deg below horizontal
+  width: 640
+  height: 480
+  fx: 615.0                          # [assumed] a second D435 colour stream at 640x480 (about 55 x 43 deg)
+
+static:                              # the table area itself is generated from config/lab_config.yaml (mj/lab_geometry.py)
+  table_friction: 0.6                # [assumed] all fixed surfaces
+
+peg:                                 # [assumed] red cylinder
+  radius: 0.0125
+  length: 0.080
+  mass: 0.050
+  friction: 0.4                      # against block and table; the finger pads (1.0) still set the grip friction
+  xy: [0.45, -0.10]                  # nominal place on the side table
+  rgba: [0.62, 0.02, 0.02, 1.0]
+
+block:                               # [assumed] blue block with a through hole, fixed to the table
+  size: [0.080, 0.080, 0.040]
+  hole_radius: 0.0135                # 1.0 mm radial clearance
+  chamfer: 0.0015
+  segments: 48                       # convex wedges that form the hole (multiple of 8)
+  friction: 0.3
+  xy: [0.50, 0.09]                   # nominal place on the side table
+  yaw_deg: 15.0
+  rgba: [0.0, 0.045, 0.62, 1.0]
+
+parts:                               # on the side table: seed 0 = nominal, other seeds randomise place and orientation
+  area: {x: [0.36, 0.62], y: [-0.22, 0.22]}   # part centres; inside the side table and the ASU workspace
+  min_gap: 0.13                      # between part centres, room for the open fin-ray hand
+  spares:                            # [assumed] loose parts, same size, mass and friction as the red peg
+    - {name: spare_peg_green, xy: [0.58, -0.16], yaw_deg: 35.0, lying: true, rgba: [0.01, 0.30, 0.05, 1.0]}
+    - {name: spare_peg_yellow, xy: [0.38, 0.17], yaw_deg: -60.0, lying: false, rgba: [0.75, 0.50, 0.01, 1.0]}
+
+task:
+  grasp_above_peg_bottom: 0.065      # height of the TCP (between the pads; tips 25 mm further) on the 80 mm peg
+  insert_depth: 0.030
+  grip_force: 20.0                   # N per finger
+  open_width: 0.060
+  randomize_grasp_yaw_deg: 25.0      # +/- hand yaw around crisp.yaw_deg for seed > 0
+  success_depth: 0.020
+  success_tilt_deg: 3.0
+
+crisp:                               # the task as run through the ASU-FR3 stack (CRISP Cartesian impedance controller)
+  yaw_deg: 0.0                       # hand pointing down, facing forward over the side table
+  lin_speed: 0.08                    # m/s, within the ASU script limits
+  ang_speed: 0.4
+  servo_rate: 1.2                    # 1/s: how fast the target is corrected from measured errors (what an operator does)
+  servo_max_speed: 0.008             # m/s: and never faster than this
+  corner_round: 0.035                # m: path corners are rounded over this length, so the hand does not stop there
+  insert_speed: 0.008                # m/s
+  align_tolerance_mm: 0.8
+
+harness:                             # deterministic joint PID used ONLY by the offline physics tests, not for data
+  kp: [900, 900, 900, 900, 250, 180, 100]
+  kd: [70, 70, 70, 60, 14, 10, 6]
+  ki: [1500, 1500, 1500, 1500, 500, 400, 250]
+  integral_limit: [8, 8, 8, 8, 3, 3, 3]              # Nm
+  torque_limit: [87, 87, 87, 87, 12, 12, 12]
+  home: [0.0, -0.7853, 0.0, -2.3561, 0.0, 1.5708, 0.7853]

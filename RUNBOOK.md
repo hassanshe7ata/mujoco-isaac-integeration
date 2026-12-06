@@ -1,0 +1,94 @@
+# Runbook: running the lab yourself
+
+Run everything from the project folder, in terminals on the lab machine's desktop.
+
+```
+cd ~/Desktop/mujoco-isaac-integeration
+```
+
+## The one mode: two commands
+
+Terminal 1, physics and control (MuJoCo headless + CRISP) with RViz:
+
+```bash
+scripts/stack.sh
+```
+
+Terminal 2, the Isaac Sim window that replicates it:
+
+```bash
+scripts/isaac.sh
+```
+
+Either may be started first. RViz is placed on the right, Isaac on the left.
+
+| Command | What happens |
+|---|---|
+| `scripts/stack.sh` | nominal layout (seed 0); you drag the hand in RViz |
+| `scripts/stack.sh 3` | random layout number 3 (repeatable) |
+| `scripts/stack.sh 3 --task` | runs the scripted peg-in-hole first, then gives you the marker |
+| `scripts/stack.sh --mujoco-window` | drag in a MuJoCo window instead of the RViz marker |
+| `scripts/isaac.sh --no-wrist` | one Isaac view only (faster) |
+| `scripts/isaac.sh --view overview` | main view from the room instead of the environment camera (`closeup` also) |
+
+**New layout:** `Ctrl-C` in terminal 1 and start it with another seed. Leave Isaac open; it picks up the new layout.
+
+**Stop:** `Ctrl-C` in terminal 1 stops the stack; closing the Isaac window stops Isaac. `scripts/stop.sh` stops both.
+
+Nothing is recorded. The recording system is archived in `~/Desktop/mujoco-isaac-recording-archive` (see its
+`ARCHIVE.md`), for the VLA stack integration.
+
+## Other scripts
+
+| Script | What it does |
+|---|---|
+| `scripts/setup.sh` | once: fetch ASU-FR3 (pinned commit), export the controllers' robot description |
+| `scripts/gripper.sh grasp\|open\|status` | the hand, from another terminal |
+| `scripts/reset_gate.sh` | clear a safety gate trip |
+| `scripts/stop.sh` | stop everything the project started |
+| `scripts/test.sh` | offline checks of model, table area, parts and physics (under a minute) |
+| `scripts/rqt_graph.sh` | rqt_graph on the running stack (not tried yet) |
+| `scripts/ros_report.sh` | save rqt_graph pictures, topics and node info to `output/ros_report/` |
+
+## Driving by hand
+
+**RViz:** drag the arrows (one axis), the square (horizontal plane) or the ring (turn the hand) around the green ball.
+Right-click the marker for tilt rings. This is your teammate's `scripts/09_rviz_goal.py`.
+
+**MuJoCo window:** `Ctrl` + right-drag moves the green target (add `Shift` for the other plane), `Ctrl` + left-drag
+turns it, `,` grasps, `.` opens.
+
+The hand follows at limited speed and stays inside ASU's workspace, whatever you drag.
+
+**Picking up the red peg:** `scripts/gripper.sh open`, bring the hand straight down so the peg is between the fingers
+with the grasp point about 6.5 cm above the table, then `scripts/gripper.sh grasp`. Grasping and lifting were checked
+through the marker; inserting by hand has not succeeded yet.
+
+## If something goes wrong
+
+| Symptom | Do |
+|---|---|
+| The arm stops following | The safety gate tripped (a push of 15 N). The session stays open: run `scripts/reset_gate.sh` |
+| Footage choppy | The window draws 10-12 pictures a second; RViz renders on the CPU. Minimise or shrink RViz |
+| Isaac black at `hydracreate` | Wait up to 5 minutes: it is compiling shaders |
+| "Isaac failed (a startup crash?)" | Run `scripts/isaac.sh` again |
+| "the stack did not come up" | `scripts/stop.sh`, then retry; read `output/stack_seed_N.log` |
+| `nvidia-smi`: driver/library mismatch | The driver was updated: reboot |
+
+Logs are in `output/`: `stack_seed_N.log`, `task.log`, `manual_control.log`, `bridge.log`, `isaac_window.log`.
+
+`stack.sh` starts RViz through ASU's `./fr3 up --rviz`, which lets programs on this machine draw on your display
+(`xhost +local:`). It switches that off again when it exits, if it was off before.
+
+## Making it yours
+
+| To change | Edit |
+|---|---|
+| part sizes, masses, friction, colours, where they start | `config/scene.yaml` |
+| table, lamp and room dimensions | `config/lab_config.yaml` |
+| the scripted task | `crisp/peg_task.py` |
+| manual control in the MuJoCo window | `crisp/peg_viewer.py` |
+| what the commands run | `run.sh` (the scripts are one-line wrappers) |
+
+ROS nodes, topics and rqt_graph: `docs/ROS_INTERFACES.md`. What was verified and the design choices:
+`docs/SYSTEM_VERIFICATION.md`. Run `scripts/test.sh` after a change.

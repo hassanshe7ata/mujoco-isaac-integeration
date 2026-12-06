@@ -1,0 +1,595 @@
+/cartesian_impedance_controller
+  Subscribers:
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /target_joint_safe: sensor_msgs/msg/JointState
+    /target_pose_safe: geometry_msgs/msg/PoseStamped
+    /target_stiffness: std_msgs/msg/Float64MultiArray
+    /target_wrench: geometry_msgs/msg/WrenchStamped
+  Publishers:
+    /cartesian_impedance_controller/transition_event: lifecycle_msgs/msg/TransitionEvent
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /cartesian_impedance_controller/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /cartesian_impedance_controller/get_logger_levels: rcl_interfaces/srv/GetLoggerLevels
+    /cartesian_impedance_controller/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /cartesian_impedance_controller/get_parameters: rcl_interfaces/srv/GetParameters
+    /cartesian_impedance_controller/get_type_description: type_description_interfaces/srv/GetTypeDescription
+    /cartesian_impedance_controller/list_parameters: rcl_interfaces/srv/ListParameters
+    /cartesian_impedance_controller/set_logger_levels: rcl_interfaces/srv/SetLoggerLevels
+    /cartesian_impedance_controller/set_parameters: rcl_interfaces/srv/SetParameters
+    /cartesian_impedance_controller/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+/controller_manager
+  Subscribers:
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /robot_description: std_msgs/msg/String
+  Publishers:
+    /controller_manager/activity: controller_manager_msgs/msg/ControllerManagerActivity
+    /controller_manager/introspection_data/full: pal_statistics_msgs/msg/Statistics
+    /controller_manager/introspection_data/names: pal_statistics_msgs/msg/StatisticsNames
+    /controller_manager/introspection_data/values: pal_statistics_msgs/msg/StatisticsValues
+    /diagnostics: diagnostic_msgs/msg/DiagnosticArray
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /controller_manager/configure_controller: controller_manager_msgs/srv/ConfigureController
+    /controller_manager/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /controller_manager/get_logger_levels: rcl_interfaces/srv/GetLoggerLevels
+    /controller_manager/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /controller_manager/get_parameters: rcl_interfaces/srv/GetParameters
+    /controller_manager/get_type_description: type_description_interfaces/srv/GetTypeDescription
+    /controller_manager/list_controller_types: controller_manager_msgs/srv/ListControllerTypes
+    /controller_manager/list_controllers: controller_manager_msgs/srv/ListControllers
+    /controller_manager/list_hardware_components: controller_manager_msgs/srv/ListHardwareComponents
+    /controller_manager/list_hardware_interfaces: controller_manager_msgs/srv/ListHardwareInterfaces
+    /controller_manager/list_parameters: rcl_interfaces/srv/ListParameters
+    /controller_manager/load_controller: controller_manager_msgs/srv/LoadController
+    /controller_manager/reload_controller_libraries: controller_manager_msgs/srv/ReloadControllerLibraries
+    /controller_manager/set_hardware_component_state: controller_manager_msgs/srv/SetHardwareComponentState
+    /controller_manager/set_logger_levels: rcl_interfaces/srv/SetLoggerLevels
+    /controller_manager/set_parameters: rcl_interfaces/srv/SetParameters
+    /controller_manager/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+    /controller_manager/switch_controller: controller_manager_msgs/srv/SwitchController
+    /controller_manager/unload_controller: controller_manager_msgs/srv/UnloadController
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+/crisp_py_franka_hand_adapter
+  Subscribers:
+    /franka_gripper/joint_states: sensor_msgs/msg/JointState
+    /gripper/gripper_position_controller/commands: std_msgs/msg/Float64MultiArray
+  Publishers:
+    /gripper/joint_states: sensor_msgs/msg/JointState
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /crisp_py_franka_hand_adapter/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /crisp_py_franka_hand_adapter/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /crisp_py_franka_hand_adapter/get_parameters: rcl_interfaces/srv/GetParameters
+    /crisp_py_franka_hand_adapter/get_type_description: type_description_interfaces/srv/GetTypeDescription
+    /crisp_py_franka_hand_adapter/list_parameters: rcl_interfaces/srv/ListParameters
+    /crisp_py_franka_hand_adapter/set_parameters: rcl_interfaces/srv/SetParameters
+    /crisp_py_franka_hand_adapter/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+    /franka_gripper/grasp: franka_msgs/action/Grasp
+    /franka_gripper/homing: franka_msgs/action/Homing
+
+/franka_gripper
+  Subscribers:
+    /mujoco_hand/state: std_msgs/msg/Float64MultiArray
+  Publishers:
+    /franka_gripper/joint_states: sensor_msgs/msg/JointState
+    /mujoco_hand/command: std_msgs/msg/Float64MultiArray
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /franka_gripper/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /franka_gripper/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /franka_gripper/get_parameters: rcl_interfaces/srv/GetParameters
+    /franka_gripper/get_type_description: type_description_interfaces/srv/GetTypeDescription
+    /franka_gripper/list_parameters: rcl_interfaces/srv/ListParameters
+    /franka_gripper/set_parameters: rcl_interfaces/srv/SetParameters
+    /franka_gripper/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+    /franka_gripper/stop: std_srvs/srv/Trigger
+  Service Clients:
+
+  Action Servers:
+    /franka_gripper/grasp: franka_msgs/action/Grasp
+    /franka_gripper/gripper_action: control_msgs/action/GripperCommand
+    /franka_gripper/homing: franka_msgs/action/Homing
+    /franka_gripper/move: franka_msgs/action/Move
+  Action Clients:
+
+/franka_robot_state_broadcaster
+  Subscribers:
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+  Publishers:
+    /franka_robot_state_broadcaster/current_pose: geometry_msgs/msg/PoseStamped
+    /franka_robot_state_broadcaster/desired_end_effector_twist: geometry_msgs/msg/TwistStamped
+    /franka_robot_state_broadcaster/desired_joint_states: sensor_msgs/msg/JointState
+    /franka_robot_state_broadcaster/external_joint_torques: sensor_msgs/msg/JointState
+    /franka_robot_state_broadcaster/external_wrench_in_base_frame: geometry_msgs/msg/WrenchStamped
+    /franka_robot_state_broadcaster/external_wrench_in_stiffness_frame: geometry_msgs/msg/WrenchStamped
+    /franka_robot_state_broadcaster/last_desired_pose: geometry_msgs/msg/PoseStamped
+    /franka_robot_state_broadcaster/measured_joint_states: sensor_msgs/msg/JointState
+    /franka_robot_state_broadcaster/robot_state: franka_msgs/msg/FrankaRobotState
+    /franka_robot_state_broadcaster/transition_event: lifecycle_msgs/msg/TransitionEvent
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /franka_robot_state_broadcaster/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /franka_robot_state_broadcaster/get_logger_levels: rcl_interfaces/srv/GetLoggerLevels
+    /franka_robot_state_broadcaster/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /franka_robot_state_broadcaster/get_parameters: rcl_interfaces/srv/GetParameters
+    /franka_robot_state_broadcaster/get_type_description: type_description_interfaces/srv/GetTypeDescription
+    /franka_robot_state_broadcaster/list_parameters: rcl_interfaces/srv/ListParameters
+    /franka_robot_state_broadcaster/set_logger_levels: rcl_interfaces/srv/SetLoggerLevels
+    /franka_robot_state_broadcaster/set_parameters: rcl_interfaces/srv/SetParameters
+    /franka_robot_state_broadcaster/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+/frankahardwareinterface
+  Subscribers:
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+  Publishers:
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /frankahardwareinterface/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /frankahardwareinterface/get_logger_levels: rcl_interfaces/srv/GetLoggerLevels
+    /frankahardwareinterface/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /frankahardwareinterface/get_parameters: rcl_interfaces/srv/GetParameters
+    /frankahardwareinterface/get_type_description: type_description_interfaces/srv/GetTypeDescription
+    /frankahardwareinterface/list_parameters: rcl_interfaces/srv/ListParameters
+    /frankahardwareinterface/set_logger_levels: rcl_interfaces/srv/SetLoggerLevels
+    /frankahardwareinterface/set_parameters: rcl_interfaces/srv/SetParameters
+    /frankahardwareinterface/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+/gravity_compensation
+  Subscribers:
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /target_joint_safe: sensor_msgs/msg/JointState
+    /target_pose_safe: geometry_msgs/msg/PoseStamped
+    /target_stiffness: std_msgs/msg/Float64MultiArray
+    /target_wrench: geometry_msgs/msg/WrenchStamped
+  Publishers:
+    /gravity_compensation/transition_event: lifecycle_msgs/msg/TransitionEvent
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /gravity_compensation/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /gravity_compensation/get_logger_levels: rcl_interfaces/srv/GetLoggerLevels
+    /gravity_compensation/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /gravity_compensation/get_parameters: rcl_interfaces/srv/GetParameters
+    /gravity_compensation/get_type_description: type_description_interfaces/srv/GetTypeDescription
+    /gravity_compensation/list_parameters: rcl_interfaces/srv/ListParameters
+    /gravity_compensation/set_logger_levels: rcl_interfaces/srv/SetLoggerLevels
+    /gravity_compensation/set_parameters: rcl_interfaces/srv/SetParameters
+    /gravity_compensation/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+/isaac_renderer
+  Subscribers:
+    /mj/body_tf: tf2_msgs/msg/TFMessage
+  Publishers:
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /isaac_renderer/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /isaac_renderer/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /isaac_renderer/get_parameters: rcl_interfaces/srv/GetParameters
+    /isaac_renderer/get_type_description: type_description_interfaces/srv/GetTypeDescription
+    /isaac_renderer/list_parameters: rcl_interfaces/srv/ListParameters
+    /isaac_renderer/set_parameters: rcl_interfaces/srv/SetParameters
+    /isaac_renderer/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+/joint_impedance_controller
+  Subscribers:
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /target_joint_safe: sensor_msgs/msg/JointState
+    /target_pose_safe: geometry_msgs/msg/PoseStamped
+    /target_stiffness: std_msgs/msg/Float64MultiArray
+    /target_wrench: geometry_msgs/msg/WrenchStamped
+  Publishers:
+    /joint_impedance_controller/transition_event: lifecycle_msgs/msg/TransitionEvent
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /joint_impedance_controller/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /joint_impedance_controller/get_logger_levels: rcl_interfaces/srv/GetLoggerLevels
+    /joint_impedance_controller/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /joint_impedance_controller/get_parameters: rcl_interfaces/srv/GetParameters
+    /joint_impedance_controller/get_type_description: type_description_interfaces/srv/GetTypeDescription
+    /joint_impedance_controller/list_parameters: rcl_interfaces/srv/ListParameters
+    /joint_impedance_controller/set_logger_levels: rcl_interfaces/srv/SetLoggerLevels
+    /joint_impedance_controller/set_parameters: rcl_interfaces/srv/SetParameters
+    /joint_impedance_controller/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+/joint_state_broadcaster
+  Subscribers:
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+  Publishers:
+    /dynamic_joint_states: control_msgs/msg/DynamicJointState
+    /franka/joint_states: sensor_msgs/msg/JointState
+    /joint_state_broadcaster/transition_event: lifecycle_msgs/msg/TransitionEvent
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /joint_state_broadcaster/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /joint_state_broadcaster/get_logger_levels: rcl_interfaces/srv/GetLoggerLevels
+    /joint_state_broadcaster/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /joint_state_broadcaster/get_parameters: rcl_interfaces/srv/GetParameters
+    /joint_state_broadcaster/get_type_description: type_description_interfaces/srv/GetTypeDescription
+    /joint_state_broadcaster/list_parameters: rcl_interfaces/srv/ListParameters
+    /joint_state_broadcaster/set_logger_levels: rcl_interfaces/srv/SetLoggerLevels
+    /joint_state_broadcaster/set_parameters: rcl_interfaces/srv/SetParameters
+    /joint_state_broadcaster/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+/joint_state_publisher
+  Subscribers:
+    /franka/joint_states: sensor_msgs/msg/JointState
+    /franka_gripper/joint_states: sensor_msgs/msg/JointState
+    /robot_description: std_msgs/msg/String
+  Publishers:
+    /joint_states: sensor_msgs/msg/JointState
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /joint_state_publisher/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /joint_state_publisher/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /joint_state_publisher/get_parameters: rcl_interfaces/srv/GetParameters
+    /joint_state_publisher/get_type_description: type_description_interfaces/srv/GetTypeDescription
+    /joint_state_publisher/list_parameters: rcl_interfaces/srv/ListParameters
+    /joint_state_publisher/set_parameters: rcl_interfaces/srv/SetParameters
+    /joint_state_publisher/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+/joint_trajectory_controller
+  Subscribers:
+    /joint_trajectory_controller/joint_trajectory: trajectory_msgs/msg/JointTrajectory
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+  Publishers:
+    /joint_trajectory_controller/controller_state: control_msgs/msg/JointTrajectoryControllerState
+    /joint_trajectory_controller/transition_event: lifecycle_msgs/msg/TransitionEvent
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /joint_trajectory_controller/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /joint_trajectory_controller/get_logger_levels: rcl_interfaces/srv/GetLoggerLevels
+    /joint_trajectory_controller/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /joint_trajectory_controller/get_parameters: rcl_interfaces/srv/GetParameters
+    /joint_trajectory_controller/get_type_description: type_description_interfaces/srv/GetTypeDescription
+    /joint_trajectory_controller/list_parameters: rcl_interfaces/srv/ListParameters
+    /joint_trajectory_controller/query_state: control_msgs/srv/QueryTrajectoryState
+    /joint_trajectory_controller/set_logger_levels: rcl_interfaces/srv/SetLoggerLevels
+    /joint_trajectory_controller/set_parameters: rcl_interfaces/srv/SetParameters
+    /joint_trajectory_controller/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+    /joint_trajectory_controller/follow_joint_trajectory: control_msgs/action/FollowJointTrajectory
+  Action Clients:
+
+/mujoco_sim
+  Subscribers:
+    /mujoco_hand/command: std_msgs/msg/Float64MultiArray
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+  Publishers:
+    /mujoco/object_markers: visualization_msgs/msg/MarkerArray
+    /mujoco_hand/state: std_msgs/msg/Float64MultiArray
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+    /tf: tf2_msgs/msg/TFMessage
+  Service Servers:
+    /mujoco_sim/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /mujoco_sim/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /mujoco_sim/get_parameters: rcl_interfaces/srv/GetParameters
+    /mujoco_sim/get_type_description: type_description_interfaces/srv/GetTypeDescription
+    /mujoco_sim/list_parameters: rcl_interfaces/srv/ListParameters
+    /mujoco_sim/set_parameters: rcl_interfaces/srv/SetParameters
+    /mujoco_sim/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+/peg_isaac_bridge
+  Subscribers:
+    /franka/joint_states: sensor_msgs/msg/JointState
+    /franka_gripper/joint_states: sensor_msgs/msg/JointState
+    /tf: tf2_msgs/msg/TFMessage
+  Publishers:
+    /mj/body_tf: tf2_msgs/msg/TFMessage
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /peg_isaac_bridge/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /peg_isaac_bridge/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /peg_isaac_bridge/get_parameters: rcl_interfaces/srv/GetParameters
+    /peg_isaac_bridge/get_type_description: type_description_interfaces/srv/GetTypeDescription
+    /peg_isaac_bridge/list_parameters: rcl_interfaces/srv/ListParameters
+    /peg_isaac_bridge/set_parameters: rcl_interfaces/srv/SetParameters
+    /peg_isaac_bridge/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+/pose_broadcaster
+  Subscribers:
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+  Publishers:
+    /current_pose: geometry_msgs/msg/PoseStamped
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /pose_broadcaster/transition_event: lifecycle_msgs/msg/TransitionEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /pose_broadcaster/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /pose_broadcaster/get_logger_levels: rcl_interfaces/srv/GetLoggerLevels
+    /pose_broadcaster/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /pose_broadcaster/get_parameters: rcl_interfaces/srv/GetParameters
+    /pose_broadcaster/get_type_description: type_description_interfaces/srv/GetTypeDescription
+    /pose_broadcaster/list_parameters: rcl_interfaces/srv/ListParameters
+    /pose_broadcaster/set_logger_levels: rcl_interfaces/srv/SetLoggerLevels
+    /pose_broadcaster/set_parameters: rcl_interfaces/srv/SetParameters
+    /pose_broadcaster/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+/robot_client
+  Subscribers:
+    /current_pose: geometry_msgs/msg/PoseStamped
+    /current_twist: geometry_msgs/msg/TwistStamped
+    /franka/joint_states: sensor_msgs/msg/JointState
+    /lab_goal/feedback: visualization_msgs/msg/InteractiveMarkerFeedback
+    /safety_gate/status: std_msgs/msg/String
+  Publishers:
+    /diagnostics: diagnostic_msgs/msg/DiagnosticArray
+    /lab_goal/update: visualization_msgs/msg/InteractiveMarkerUpdate
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+    /target_joint: sensor_msgs/msg/JointState
+    /target_pose: geometry_msgs/msg/PoseStamped
+    /target_stiffness: std_msgs/msg/Float64MultiArray
+    /target_wrench: geometry_msgs/msg/WrenchStamped
+  Service Servers:
+    /lab_goal/get_interactive_markers: visualization_msgs/srv/GetInteractiveMarkers
+    /robot_client/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /robot_client/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /robot_client/get_parameters: rcl_interfaces/srv/GetParameters
+    /robot_client/get_type_description: type_description_interfaces/srv/GetTypeDescription
+    /robot_client/list_parameters: rcl_interfaces/srv/ListParameters
+    /robot_client/set_parameters: rcl_interfaces/srv/SetParameters
+    /robot_client/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+    /cartesian_impedance_controller/get_parameters: rcl_interfaces/srv/GetParameters
+    /cartesian_impedance_controller/list_parameters: rcl_interfaces/srv/ListParameters
+    /cartesian_impedance_controller/set_parameters: rcl_interfaces/srv/SetParameters
+    /controller_manager/configure_controller: controller_manager_msgs/srv/ConfigureController
+    /controller_manager/list_controllers: controller_manager_msgs/srv/ListControllers
+    /controller_manager/load_controller: controller_manager_msgs/srv/LoadController
+    /controller_manager/switch_controller: controller_manager_msgs/srv/SwitchController
+    /joint_impedance_controller/get_parameters: rcl_interfaces/srv/GetParameters
+    /joint_impedance_controller/list_parameters: rcl_interfaces/srv/ListParameters
+    /joint_impedance_controller/set_parameters: rcl_interfaces/srv/SetParameters
+  Action Servers:
+
+  Action Clients:
+    /joint_trajectory_controller/follow_joint_trajectory: control_msgs/action/FollowJointTrajectory
+
+/robot_state_publisher
+  Subscribers:
+    /joint_states: sensor_msgs/msg/JointState
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+  Publishers:
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /robot_description: std_msgs/msg/String
+    /rosout: rcl_interfaces/msg/Log
+    /tf: tf2_msgs/msg/TFMessage
+    /tf_static: tf2_msgs/msg/TFMessage
+  Service Servers:
+    /robot_state_publisher/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /robot_state_publisher/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /robot_state_publisher/get_parameters: rcl_interfaces/srv/GetParameters
+    /robot_state_publisher/get_type_description: type_description_interfaces/srv/GetTypeDescription
+    /robot_state_publisher/list_parameters: rcl_interfaces/srv/ListParameters
+    /robot_state_publisher/set_parameters: rcl_interfaces/srv/SetParameters
+    /robot_state_publisher/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+/rviz2
+  Subscribers:
+    /fr3_target_markers: visualization_msgs/msg/MarkerArray
+    /lab_goal/update: visualization_msgs/msg/InteractiveMarkerUpdate
+    /mujoco/object_markers: visualization_msgs/msg/MarkerArray
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /robot_description: std_msgs/msg/String
+    /safety_gate/workspace_markers: visualization_msgs/msg/MarkerArray
+    /target_pose: geometry_msgs/msg/PoseStamped
+    /target_pose_safe: geometry_msgs/msg/PoseStamped
+  Publishers:
+    /clicked_point: geometry_msgs/msg/PointStamped
+    /goal_pose: geometry_msgs/msg/PoseStamped
+    /initialpose: geometry_msgs/msg/PoseWithCovarianceStamped
+    /lab_goal/feedback: visualization_msgs/msg/InteractiveMarkerFeedback
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /rviz2/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /rviz2/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /rviz2/get_parameters: rcl_interfaces/srv/GetParameters
+    /rviz2/get_type_description: type_description_interfaces/srv/GetTypeDescription
+    /rviz2/list_parameters: rcl_interfaces/srv/ListParameters
+    /rviz2/reset_time: std_srvs/srv/Empty
+    /rviz2/set_parameters: rcl_interfaces/srv/SetParameters
+    /rviz2/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+    /lab_goal/get_interactive_markers: visualization_msgs/srv/GetInteractiveMarkers
+  Action Servers:
+
+  Action Clients:
+
+/safety_gate
+  Subscribers:
+    /current_pose: geometry_msgs/msg/PoseStamped
+    /franka/joint_states: sensor_msgs/msg/JointState
+    /franka_robot_state_broadcaster/external_joint_torques: sensor_msgs/msg/JointState
+    /franka_robot_state_broadcaster/external_wrench_in_stiffness_frame: geometry_msgs/msg/WrenchStamped
+    /joint_trajectory_controller/controller_state: control_msgs/msg/JointTrajectoryControllerState
+    /robot_description: std_msgs/msg/String
+    /target_joint: sensor_msgs/msg/JointState
+    /target_pose: geometry_msgs/msg/PoseStamped
+  Publishers:
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+    /safety_gate/status: std_msgs/msg/String
+    /safety_gate/workspace_markers: visualization_msgs/msg/MarkerArray
+    /target_joint_safe: sensor_msgs/msg/JointState
+    /target_pose_safe: geometry_msgs/msg/PoseStamped
+  Service Servers:
+    /safety_gate/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /safety_gate/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /safety_gate/get_parameters: rcl_interfaces/srv/GetParameters
+    /safety_gate/get_type_description: type_description_interfaces/srv/GetTypeDescription
+    /safety_gate/list_parameters: rcl_interfaces/srv/ListParameters
+    /safety_gate/reset: std_srvs/srv/Trigger
+    /safety_gate/set_parameters: rcl_interfaces/srv/SetParameters
+    /safety_gate/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+    /cartesian_impedance_controller/get_parameters: rcl_interfaces/srv/GetParameters
+    /cartesian_impedance_controller/set_parameters: rcl_interfaces/srv/SetParameters
+    /controller_manager/list_controllers: controller_manager_msgs/srv/ListControllers
+  Action Servers:
+    /safety_gate/follow_joint_trajectory: control_msgs/action/FollowJointTrajectory
+  Action Clients:
+    /joint_trajectory_controller/follow_joint_trajectory: control_msgs/action/FollowJointTrajectory
+
+/target_viz
+  Subscribers:
+    /current_pose: geometry_msgs/msg/PoseStamped
+    /target_pose: geometry_msgs/msg/PoseStamped
+  Publishers:
+    /fr3_target_markers: visualization_msgs/msg/MarkerArray
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /target_viz/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /target_viz/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /target_viz/get_parameters: rcl_interfaces/srv/GetParameters
+    /target_viz/get_type_description: type_description_interfaces/srv/GetTypeDescription
+    /target_viz/list_parameters: rcl_interfaces/srv/ListParameters
+    /target_viz/set_parameters: rcl_interfaces/srv/SetParameters
+    /target_viz/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+/transform_listener_impl_588876e2f170
+  Subscribers:
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /tf: tf2_msgs/msg/TFMessage
+    /tf_static: tf2_msgs/msg/TFMessage
+  Publishers:
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /transform_listener_impl_588876e2f170/get_type_description: type_description_interfaces/srv/GetTypeDescription
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+/transform_listener_impl_588876ec5b50
+  Subscribers:
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /tf: tf2_msgs/msg/TFMessage
+    /tf_static: tf2_msgs/msg/TFMessage
+  Publishers:
+    /rosout: rcl_interfaces/msg/Log
+  Service Servers:
+    /transform_listener_impl_588876ec5b50/get_type_description: type_description_interfaces/srv/GetTypeDescription
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:
+
+/twist_broadcaster
+  Subscribers:
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+  Publishers:
+    /current_twist: geometry_msgs/msg/TwistStamped
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+    /twist_broadcaster/transition_event: lifecycle_msgs/msg/TransitionEvent
+  Service Servers:
+    /twist_broadcaster/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /twist_broadcaster/get_logger_levels: rcl_interfaces/srv/GetLoggerLevels
+    /twist_broadcaster/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /twist_broadcaster/get_parameters: rcl_interfaces/srv/GetParameters
+    /twist_broadcaster/get_type_description: type_description_interfaces/srv/GetTypeDescription
+    /twist_broadcaster/list_parameters: rcl_interfaces/srv/ListParameters
+    /twist_broadcaster/set_logger_levels: rcl_interfaces/srv/SetLoggerLevels
+    /twist_broadcaster/set_parameters: rcl_interfaces/srv/SetParameters
+    /twist_broadcaster/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+  Service Clients:
+
+  Action Servers:
+
+  Action Clients:

@@ -1,0 +1,155 @@
+# =============================================================================
+# FR3 lab digital twin: single source of truth for every dimension.
+# Units: metres, degrees. Edit here, then run:  ./run.sh build
+#
+# World frame
+#   origin : on the floor, directly below the centre of fr3_link0
+#   +X     : robot forward (away from the window, into the room)
+#   +Y     : robot left  (= viewer's RIGHT when facing the window)
+#   +Z     : up
+#
+# Tags:  [given]  stated by the lab owner
+#        [photo]  photogrammetry from Lab_Photos (about +/- 5 cm)
+#        [assumed] not visible / not measurable, please tape-measure if it matters
+# =============================================================================
+
+table:
+  height: 0.90                 # [given] floor -> top surface
+  length: 1.60                 # [given] along Y (parallel to the window)
+  width: 1.00                  # [given] along X
+  top_thickness: 0.035         # [photo]
+  rim_width: 0.025             # [photo] wooden edge around the white top
+  leg_size: 0.080              # [photo]
+  leg_inset: 0.050             # [photo] table edge -> outer face of leg
+  apron_bottom: 0.800          # [photo]
+  shelf_height: 0.290          # [photo] white lower shelf surface
+  shelf_rail_bottom: 0.170     # [photo]
+  caster_radius: 0.050         # [photo]
+
+side_table:                    # square table in front of the arm table
+  enabled: true
+  size: 0.62                   # [given] outer top, square
+  white_size: 0.60             # [given] white area, the rest is a wooden rim
+  height: 0.90                 # [given] floor -> top surface
+  leg_size: 0.045              # [given] square legs
+  leg_outer_span: 0.60         # [given] outer face to outer face of two legs
+  rail_bottom: 0.10            # [given] lower rails start here above the floor
+  rail_height: 0.07            # [given] "7 cm width", seen as the vertical size in the photos
+  rail_thickness: 0.02         # [given]
+  top_thickness: 0.025         # [photo]
+  apron_height: 0.07           # [photo]
+  apron_thickness: 0.02        # [photo]
+  gap: 0.0                     # [given] distance to the arm table (0 = touching)
+  center_y: 0.0                # [given] centred on the arm base
+
+robot:
+  urdf: assets/robot/fr3_custom_gripper.urdf
+  # Distances measured from the outer edge of the base casting to the table edge.
+  clearance_right: 0.25        # [given]
+  clearance_front: 0.13        # [given]
+  # Extents of fr3_link0 collision mesh around the base axis.
+  base_half_width: 0.0944      # from link0.stl (Y)
+  base_front_extent: 0.0701    # from link0.stl (+X)
+  yaw_deg: 0.0                 # [photo] robot faces into the room
+  disable_gravity: true        # real FR3 controller is gravity compensated
+  home_joint_pos:              # rad, standard Franka "ready" pose
+    fr3_joint1: 0.0
+    fr3_joint2: -0.785398
+    fr3_joint3: 0.0
+    fr3_joint4: -2.356194
+    fr3_joint5: 0.0
+    fr3_joint6: 1.570796
+    fr3_joint7: 0.785398
+    fr3_finger_joint1: 0.0185  # open (URDF range -0.0215 .. 0.0185)
+  drives:                      # SI units (Nm/rad, Nms/rad, N/m, Ns/m)
+    # MoveIt sends positions only, so tracking lag is about damping/stiffness seconds
+    arm:     {stiffness: 3000.0, damping: 100.0}
+    fingers: {stiffness: 2000.0, damping: 100.0}
+
+room:
+  back_wall_x: -0.83           # [photo] window wall, 3 cm behind the table
+  front_wall_x: 2.80           # [assumed]
+  left_wall_y: -2.74           # [photo] viewer's left, facing the window
+  right_wall_y: 2.05           # [photo] viewer's right (door side)
+  height: 3.80                 # [assumed]
+  tile_top: 2.735              # [photo] white paint above this
+  wall_tile: [0.58, 0.3075]    # [photo] width, height
+  wall_tile_origin: [0.515, 0.89]
+  floor_tile: [0.505, 0.495]   # [photo]
+  floor_tile_origin: [0.15, -0.90]
+  wall_steps:                  # [photo] shallow pillars at both ends of window wall
+    front_x: -0.56
+    left_inner_y: -1.945
+    right_inner_y: 1.095
+  window:                      # [photo]
+    y_min: -1.15
+    y_max: 0.31
+    sill_z: 1.215
+    top_z: 3.10
+    transom_top_z: 3.55
+    blue_film: true            # torn blue film on the upper left pane
+  door:                        # [assumed] on right wall
+    x_min: 1.00
+    x_max: 1.95
+    height: 2.20
+  include_ceiling: false       # keep off so the GUI camera can look in
+  include_front_wall: false    # same reason (never seen in the photos)
+
+props:                         # set any 'enabled' to false to remove it
+  monitor:      {enabled: true, xy: [-0.70, -1.01], size: [0.545, 0.335], bottom_z: 1.000}   # [photo]
+  estop:        {enabled: true, xy: [-0.52, -0.78]}    # behind the arm, outside the environment camera (photos: -0.10, -0.40)
+  cables:       {enabled: true}                        # visual only; routed behind the base, outside the environment camera
+  pc_tower:     {enabled: true, xy: [-0.14, -0.78], size: [0.38, 0.18, 0.42], yaw_deg: 12}   # [photo]
+  control_box:  {enabled: true, xy: [-0.07, -0.20], size: [0.42, 0.36, 0.13]}                # [photo]
+  keyboard:     {enabled: true, xy: [-0.10, -1.08], yaw_deg: -12}                            # [photo]
+  mice:         {enabled: true}
+  wall_sockets: {enabled: true}
+  water_pipes:  {enabled: true}
+  chairs:       {enabled: true}
+  cabinet:      {enabled: true}
+
+cameras:
+  wrist_d405:                  # mounted on d405_optical_frame from the URDF
+    resolution: [848, 480]
+    horizontal_fov_deg: 87.0   # RealSense D405 colour datasheet (used while intrinsics is null)
+    intrinsics: null           # real camera: ./run.sh apply-camera <capture folder>
+    mount: null                # override of the URDF d405_optical_frame (e.g. hand-eye result), ROS optical frame in fr3_hand: {xyz: [x,y,z], quat_xyzw: [x,y,z,w]}
+    clipping: [0.02, 10.0]
+    visual: i4h                # camera body look: i4h (assets/third_party/i4h_d405) or urdf (your STL)
+  photo_match:                 # recovered pose of IMG_7987 (reprojection RMS 2.8 px)
+    resolution: [1600, 1200]
+    focal_px: 638.6
+    rotation_cv:               # world -> OpenCV camera
+      - [-0.083476, 0.995051, -0.053905]
+      - [ 0.338823, -0.022530, -0.940580]
+      - [-0.937140, -0.096780, -0.335265]
+    translation_cv: [0.20509, 1.25236, 2.21741]
+  overview: {eye: [2.35, 1.35, 2.15], target: [-0.35, -0.45, 0.85], focal_mm: 18.0}
+  front:    {eye: [2.20, -0.45, 1.25], target: [-0.30, -0.45, 0.90], focal_mm: 22.0}
+  top:      {eye: [-0.28, -0.456, 3.60], target: [-0.279, -0.456, 0.90], focal_mm: 28.0}
+
+lighting:
+  ceiling_lights:              # [given] two long tube lamps, equally spaced across the room width (y), along x
+    - {pos: [0.985, -1.1433, 3.72], size: [1.20, 0.12], intensity: 22000}     # [assumed] length, height, brightness
+    - {pos: [0.985,  0.4533, 3.72], size: [1.20, 0.12], intensity: 22000}
+  dome_intensity: 700
+
+physics:
+  rate_hz: 120
+
+ros2:                          # action graphs saved into the scene
+  action_graph: true
+  joint_states_topic: /isaac_joint_states     # Isaac -> ROS
+  joint_commands_topic: /isaac_joint_commands # ROS -> Isaac
+  publish_clock: true          # /clock, for ROS nodes using sim time
+  d405:                        # wrist RealSense D405 as a ROS 2 sensor
+    enabled: true              # resolution and field of view: cameras.wrist_d405
+    namespace: /camera/camera  # realsense-ros style names
+    color_topic: color/image_rect_raw
+    color_info_topic: color/camera_info
+    depth_topic: depth/image_rect_raw      # 32FC1, metres
+    depth_info_topic: depth/camera_info
+    points_topic: depth/points             # XYZ point cloud ("" = off)
+    frame_id: camera_color_optical_frame   # ROS convention: Z forward, Y down
+    parent_frame: fr3_hand                 # static transform published on /tf_static
+    frame_skip: 1              # 60 Hz rendering / (1 + 1) = 30 frames per sim second

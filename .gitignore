@@ -1,0 +1,7 @@
+# generated or fetched: not part of the project source
+build/
+output/
+usd/
+__pycache__/
+*.pyc
+.vscode/
