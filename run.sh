@@ -169,16 +169,15 @@ case "$cmd" in
   stack) stack "$@" ;;
   isaac) isaac_window "$@" ;;
   record-states) mj "source /opt/ros/jazzy/setup.bash && python3 -u twin/record_states.py $*" ;;      # OUT.npz SECONDS (paths under /p)
-  replay)  # replay EPISODE.npz [OUTDIR] [--max-frames N] [--quality path]: stage 2, states -> RGB pictures, no physics
-    ep="$(realpath "$1")"; shift; out="$HERE/output/replay/$(basename "$ep" .npz)"
+  replay)  # replay EPISODE.npz [OUTDIR] [--publish] [--max-frames N] [--quality path]: stage 2, states -> RGB (pictures, or ROS topics with --publish), no physics
+    src="$(realpath "$1")"; shift; out="$HERE/output/replay/$(basename "$src" .npz)"
     [[ "${1:-}" == --* || -z "${1:-}" ]] || { out="$(realpath -m "$1")"; shift; }
+    [[ "$out" == "$HERE"/* ]] || { echo "output must be inside $HERE"; exit 1; }
     rel() { echo "/p/${1#$HERE/}"; }
-    [[ "$ep" == "$HERE"/* && "$out" == "$HERE"/* ]] || { echo "episode and output must be inside $HERE"; exit 1; }
-    need_setup; mkdir -p "$out" "$HERE/output"
-    mj "python3 crisp/replay_poses.py $(rel "$ep") $(rel "$out")/poses.npz" || exit 1
+    need_setup; mkdir -p "$out" "$HERE/output"; cp "$src" "$out/episode.npz"      # the container only sees this project
+    mj "python3 crisp/replay_poses.py $(rel "$out")/episode.npz $(rel "$out")/poses.npz" || exit 1
     mj "python3 crisp/bridge.py --export-only"
-    isaac_python "$HERE/isaac/replay_render.py" "$out/poses.npz" "$out" "$@" 2>&1 | grep -E "^(RENDER|Traceback|AssertionError|.*Error)" ;;
-  trip) mj "source /opt/ros/jazzy/setup.bash && python3 -u twin/trip_test.py" ;;
+    isaac_python "$HERE/isaac/replay_render.py" "$out/poses.npz" "$out" "$@" 2>&1 | grep -E "^(RENDER|REPLAY|Traceback|AssertionError|.*Error)" ;;
   conform) mj "source /opt/ros/jazzy/setup.bash && python3 -u twin/conformance.py $*" ;;
   smoke) mj "source /opt/ros/jazzy/setup.bash && python3 -u twin/smoke_test.py $*" ;;
   up) up "${1:-0}" ;;

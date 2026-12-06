@@ -56,6 +56,10 @@ class TwinClient:
         self._spin(lambda: self._status is not None, timeout, "/twin/status")
         return self._status
 
+    def latest_status(self):
+        """The newest /twin/status already received (None before the first); never blocks. Call while your node spins."""
+        return self._status
+
     def health(self, timeout=5.0):
         self._health = None
         self._spin(lambda: self._health is not None, timeout, "/twin/health")

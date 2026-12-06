@@ -67,6 +67,8 @@ Stage 2 renders it, with no physics: recorded joints and part poses go straight 
 ./run.sh replay output/x.npz [OUTDIR] [--max-frames N] [--quality path]   # output/replay/x/: d405/*.png, d435/*.png, index.json
 ```
 
+With `--publish` the rows are not written but PUBLISHED in lockstep (cameras, `/replay/joint_states`, `/replay/status`, waiting for the
+recorder's `/replay/ack`): start the VLA stack's `vla rec-replay` first; it writes the LeRobot dataset directly (about 5 MB per 30 s episode).
 One picture per recorded row, stamps kept in `index.json`. About 5 frames per second for the two cameras. Needs the GPU; the stack need not run.
 
 ## Other scripts

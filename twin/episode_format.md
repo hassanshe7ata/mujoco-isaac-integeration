@@ -11,6 +11,8 @@ One row per recorded step (the recorder's rate, 30 Hz); stage 2 renders **one pi
 | `seed` | scalar int | the twin's layout seed (`/twin/status`) when the episode was recorded |
 | `part_names` | (P,) str | loose parts that moved, e.g. `peg`, spares |
 | `parts` | (N, P, 7) | each part's pose x y z qw qx qy qz in the base frame (`/tf` `object/<name>`) |
+| `task` | scalar str (optional) | language instruction; passed to the replay and into the LeRobot dataset |
+| `tripped`, `result` | optional | the safety gate tripped during the episode (bool); `/twin/episode_result` JSON at the end |
 
 Extra keys (`action`, `task`, ...) are ignored. Missing parts stay where the seed put them. `./run.sh replay EPISODE.npz` checks
 the file first (`twin/episode_check.py`). Reference recorder: `twin/record_states.py`.
