@@ -154,7 +154,7 @@ def main():
     check_lifecycle(node, rep, seconds)
     for what in ("replay", "cameras"):
         if what in contract:
-            rep.add("SKIP", what, "not built yet")
+            rep.add("SKIP", what, "not checked here (replay: ./run.sh replay)" if what == "replay" else "not built yet")
     counts = {k: sum(r["level"] == k for r in rep.rows) for k in ("PASS", "WARN", "FAIL", "SKIP")}
     (ROOT / "output").mkdir(exist_ok=True)
     (ROOT / "output" / "conformance.json").write_text(json.dumps({"contract_version": contract["contract_version"], "counts": counts,

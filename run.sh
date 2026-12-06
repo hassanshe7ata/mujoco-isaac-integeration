@@ -178,6 +178,7 @@ case "$cmd" in
     mj "python3 crisp/replay_poses.py $(rel "$ep") $(rel "$out")/poses.npz" || exit 1
     mj "python3 crisp/bridge.py --export-only"
     isaac_python "$HERE/isaac/replay_render.py" "$out/poses.npz" "$out" "$@" 2>&1 | grep -E "^(RENDER|Traceback|AssertionError|.*Error)" ;;
+  trip) mj "source /opt/ros/jazzy/setup.bash && python3 -u twin/trip_test.py" ;;
   conform) mj "source /opt/ros/jazzy/setup.bash && python3 -u twin/conformance.py $*" ;;
   smoke) mj "source /opt/ros/jazzy/setup.bash && python3 -u twin/smoke_test.py $*" ;;
   up) up "${1:-0}" ;;
