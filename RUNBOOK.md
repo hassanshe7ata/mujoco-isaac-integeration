@@ -38,6 +38,25 @@ Either may be started first. RViz is placed on the right, Isaac on the left.
 Nothing is recorded. The recording system is archived in `~/Desktop/mujoco-isaac-recording-archive` (see its
 `ARCHIVE.md`), for the VLA stack integration.
 
+## The twin as a service (for stacks, e.g. the VLA stack)
+
+```bash
+scripts/serve.sh [seed]     # headless stack + the /twin/* interface; Ctrl-C stops it
+scripts/isaac.sh           # optional: the Isaac window beside it
+./run.sh smoke             # live check of the interface (resets to another seed and back)
+```
+
+| Interface | Type | What |
+|---|---|---|
+| `/twin/reset` | `rcl_interfaces/srv/SetParameters` | parameter `seed` (int); returns at once, stack restarts (about 15 s) |
+| `/twin/status` | `std_msgs/String` JSON, 2 Hz | `READY / RESETTING / TRIPPED / DOWN`, seed, request_id, gate |
+| `/twin/episode_result` | `std_srvs/Trigger` | JSON: success, depth, tilt, radial offset, spare parts moved |
+| `/twin/health` | `std_msgs/String` JSON, 1 Hz | rate and age of each state topic against `contract/twin_contract.yaml` |
+
+Python: `twin/twin_client.py` (`TwinClient().reset(seed)`, `.status()`, `.episode_result()`, `.health()`). The stack needs
+ROS domain 89 and `config/cyclone_lo.xml`. Do not run `scripts/stack.sh` at the same time (same containers).
+`twin/agent.py` (host) restarts the stack for the node; the contract is `contract/twin_contract.yaml`.
+
 ## Other scripts
 
 | Script | What it does |

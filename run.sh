@@ -6,6 +6,8 @@
 #                                   peg-in-hole first. --mujoco-window: drag in a MuJoCo window instead of RViz.
 #   ./run.sh isaac [--no-wrist] [--view overview|closeup]
 #                                   the Isaac Sim window replicating the stack (either command may start first)
+#   ./run.sh serve [seed]           the twin as a service: headless stack + /twin/reset, /twin/status, /twin/episode_result, /twin/health
+#   ./run.sh up [seed]              headless stack only (used by the agent)
 #   ./run.sh down                   stop the stack
 #   ./run.sh test                   offline MuJoCo tests of the model, table area, parts and physics
 #   ./run.sh fr3 <args>             any ASU ./fr3 command on the staged stack
@@ -163,6 +165,15 @@ case "$cmd" in
     echo "controller URDF exported: build/stack/data/urdf/fr3.urdf" ;;
   stack) stack "$@" ;;
   isaac) isaac_window "$@" ;;
+  smoke) mj "source /opt/ros/jazzy/setup.bash && python3 -u twin/smoke_test.py $*" ;;
+  up) up "${1:-0}" ;;
+  serve)  # the twin as a service: stack headless + /twin/* interface; reset by /twin/reset (twin/twin_node.py)
+    seed="${1:-0}"; need_setup; mkdir -p "$HERE/output/twin"; rm -f "$HERE/output/twin/"*.json
+    docker stop -t 2 peg-lab-twin > /dev/null 2>&1 || true
+    trap 'docker stop -t 2 peg-lab-twin > /dev/null 2>&1 || true; down' EXIT
+    trap 'exit 130' INT TERM
+    MJ_NAME=peg-lab-twin mj "source /opt/ros/jazzy/setup.bash && exec python3 -u twin/twin_node.py" > "$HERE/output/twin_node.log" 2>&1 < /dev/null &
+    python3 "$HERE/twin/agent.py" --seed "$seed" ;;
   down) down; echo "stack stopped" ;;
   test) need_setup; mj "python3 -m pytest -q -p no:cacheprovider tests $*" ;;
   fr3) fr3 "$@" ;;
