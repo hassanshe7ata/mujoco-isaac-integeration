@@ -4,7 +4,7 @@ Topics (domain 89, the same network as the twin and the VLA container):
   /camera/d405/color/image_raw     sensor_msgs/Image rgb8   wrist
   /camera/d435/color/image_raw     sensor_msgs/Image rgb8   overhead
   /replay/joint_states             sensor_msgs/JointState   fr3_joint1..7, fr3_finger_joint1, fr3_finger_joint2 (recorded stamps)
-  /replay/status                   std_msgs/String JSON     {"state": START|ROW|DONE, "episode", "row", "rows", "t", "seed", "task"}
+  /replay/status                   std_msgs/String JSON     {"state": START|ROW|DONE, "episode", "row", "rows", "t", "seed", "task", "tripped", "result"}
   /replay/ack                      std_msgs/UInt32          from the recorder: "row k stored"; the next row waits for it
 All reliable, keep-last 10. Image and joint-state stamps of row k are the recorded stamp t[k].
 """
@@ -42,6 +42,8 @@ class Publisher:
         self.poses, self.episode = poses, episode
         self.task = str(poses["task"]) if "task" in poses.files else ""
         self.seed = int(poses["seed"])
+        self.tripped = bool(poses["tripped"]) if "tripped" in poses.files else None
+        self.result = json.loads(str(poses["result"])) if "result" in poses.files else None
 
     def spin(self, seconds):
         end = time.time() + seconds
@@ -49,7 +51,8 @@ class Publisher:
             self.rclpy.spin_once(self.node, timeout_sec=0.01)
 
     def status(self, state, **extra):
-        d = {"state": state, "episode": self.episode, "seed": self.seed, "task": self.task, **extra}
+        d = {"state": state, "episode": self.episode, "seed": self.seed, "task": self.task, "tripped": self.tripped,
+             "result": self.result, **extra}
         self.status_pub.publish(self.String(data=json.dumps(d)))
 
     def wait_for_recorder(self, timeout=180.0):

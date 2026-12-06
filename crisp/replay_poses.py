@@ -39,7 +39,7 @@ def main(episode, out):
             world.d.qpos[world.part_q[name]:world.part_q[name] + 7] = ep["parts"][i, j]
         mujoco.mj_kinematics(world.m, world.d)
         xpos[i], xquat[i] = world.d.xpos, world.d.xquat
-    extra = {"task": ep["task"]} if "task" in ep.files else {}
+    extra = {k: ep[k] for k in ("task", "tripped", "result") if k in ep.files}
     np.savez(out, t=ep["t"], xpos=xpos, xquat=xquat, seed=ep["seed"], q=ep["q"], fingers=ep["fingers"], **extra)
     print(f"POSES {n} frames, seed {int(ep['seed'])}, parts {names}", flush=True)
     return 0
