@@ -44,9 +44,9 @@ lifecycle:                                  # implemented by twin/twin_node.py (
     rate_hz: 1
     json: "{ok, topics: {<topic>: {rate_hz, age_ms, expected_rate_hz, ok, required}}, stamp} from the state: list above"
 
-replay:                                     # TO BUILD: stage 2 of recording. No physics: recorded states set the Isaac scene directly
-  input: "recorded joint states (8) + /mj/body_tf, original stamps"
-  output: "RGB frames, original stamps + frame index"
+replay:                                     # implemented: ./run.sh replay EPISODE.npz  (no physics; measured 5 frames/s, two cameras)
+  input: "twin_episode_v1 .npz (twin/episode_format.md): t, q(N,7), fingers(N,1|2), seed, part_names, parts(N,P,7). Fingers are always equal in the twin, so the VLA's 8-DoF state (7 joints + finger_joint1) is enough"
+  output: "output/replay/<episode>/: d405/NNNNNN.png, d435/NNNNNN.png (RGB, one per input row), index.json [{frame, t}] with the original stamps, report.json"
   cameras:
-    - {name: /camera/d405/color/image_raw, frame: wrist,  width: 848, height: 480, fx: 446.8, fy: 446.8, cx: 424, cy: 240, note: "D405 datasheet 87 deg, not a per-unit calibration"}
-    - {name: /camera/d435/color/image_raw, frame: overhead (environment camera), width: 640, height: 480, fx: 615}
+    - {name: d405 (wrist),                     width: 848, height: 480, fx: 446.8, fy: 446.8, cx: 424, cy: 240, note: "D405 datasheet 87 deg, not a per-unit calibration"}
+    - {name: d435 (overhead = environment camera), width: 640, height: 480, fx: 615, note: "assumed D435 colour values"}

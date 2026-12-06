@@ -58,6 +58,18 @@ ROS domain 89 and `config/cyclone_lo.xml`. Do not run `scripts/stack.sh` at the 
 `./run.sh conform` checks the running twin against the contract (types, QoS, rates, ages, interfaces; exit code 1 on a FAIL; report in `output/conformance.json`).
 `twin/agent.py` (host) restarts the stack for the node; the contract is `contract/twin_contract.yaml`.
 
+## Two-stage recording: replay and render
+
+Stage 1 is the VLA stack's recorder: states only, in the format `twin/episode_format.md` (`twin_episode_v1`).
+Reference recorder: `./run.sh record-states output/x.npz SECONDS` while the twin runs.
+Stage 2 renders it, with no physics: recorded joints and part poses go straight into Isaac Sim.
+
+```bash
+./run.sh replay output/x.npz [OUTDIR] [--max-frames N] [--quality path]   # output/replay/x/: d405/*.png, d435/*.png, index.json
+```
+
+One picture per recorded row, stamps kept in `index.json`. About 5 frames per second for the two cameras. Needs the GPU; the stack need not run.
+
 ## Other scripts
 
 | Script | What it does |
