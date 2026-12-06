@@ -269,3 +269,37 @@ class Mirror:
                     s.startswith(("Physics", "Physx")) and "Material" not in s for s in prim.GetAppliedSchemas()):
                 bad.append(str(prim.GetPath()))
         return bad
+
+
+def set_quality(app, quality, spp=32):
+    """"realtime": RTX Real-Time (Isaac's default). "path": the offline path tracer, `spp` samples per image. Returns subframes."""
+    if quality == "realtime":
+        return 4
+    import carb
+
+    settings = carb.settings.get_settings()
+    for key, value in (("/rtx/rendermode", "PathTracing"), ("/rtx/pathtracing/spp", spp), ("/rtx/pathtracing/totalSpp", spp),
+                       ("/rtx/pathtracing/maxBounces", 6), ("/rtx/pathtracing/optixDenoiser/enabled", True)):
+        settings.set(key, value)
+    for _ in range(10):
+        app.update()
+    return 1
+
+
+class Cameras:
+    """RGB render products. `views` = {name: (prim path, (width, height))}; capture() renders synchronously."""
+
+    def __init__(self, views):
+        import omni.replicator.core as rep
+
+        self.rep = rep
+        rep.orchestrator.set_capture_on_play(False)
+        self.annotators = {}
+        for name, (path, size) in views.items():
+            annotator = rep.AnnotatorRegistry.get_annotator("rgb")
+            annotator.attach([rep.create.render_product(path, tuple(size))])
+            self.annotators[name] = annotator
+
+    def capture(self, subframes):
+        self.rep.orchestrator.step(rt_subframes=subframes, delta_time=0.0)
+        return {name: np.asarray(a.get_data())[..., :3].astype(np.uint8).copy() for name, a in self.annotators.items()}

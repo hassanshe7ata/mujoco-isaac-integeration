@@ -7,6 +7,8 @@
 #   ./run.sh isaac [--no-wrist] [--view overview|closeup]
 #                                   the Isaac Sim window replicating the stack (either command may start first)
 #   ./run.sh serve [seed]           the twin as a service: headless stack + /twin/reset, /twin/status, /twin/episode_result, /twin/health
+#   ./run.sh record-states OUT.npz SECONDS   reference stage-1 recorder (twin/record_states.py)
+#   ./run.sh replay EPISODE.npz [OUTDIR]     stage 2: recorded states -> RGB pictures of both cameras (no physics)
 #   ./run.sh conform [seconds]      check the running twin against contract/twin_contract.yaml
 #   ./run.sh up [seed]              headless stack only (used by the agent)
 #   ./run.sh down                   stop the stack
@@ -166,6 +168,16 @@ case "$cmd" in
     echo "controller URDF exported: build/stack/data/urdf/fr3.urdf" ;;
   stack) stack "$@" ;;
   isaac) isaac_window "$@" ;;
+  record-states) mj "source /opt/ros/jazzy/setup.bash && python3 -u twin/record_states.py $*" ;;      # OUT.npz SECONDS (paths under /p)
+  replay)  # replay EPISODE.npz [OUTDIR] [--max-frames N] [--quality path]: stage 2, states -> RGB pictures, no physics
+    ep="$(realpath "$1")"; shift; out="$HERE/output/replay/$(basename "$ep" .npz)"
+    [[ "${1:-}" == --* || -z "${1:-}" ]] || { out="$(realpath -m "$1")"; shift; }
+    rel() { echo "/p/${1#$HERE/}"; }
+    [[ "$ep" == "$HERE"/* && "$out" == "$HERE"/* ]] || { echo "episode and output must be inside $HERE"; exit 1; }
+    need_setup; mkdir -p "$out" "$HERE/output"
+    mj "python3 crisp/replay_poses.py $(rel "$ep") $(rel "$out")/poses.npz" || exit 1
+    mj "python3 crisp/bridge.py --export-only"
+    isaac_python "$HERE/isaac/replay_render.py" "$out/poses.npz" "$out" "$@" 2>&1 | grep -E "^(RENDER|Traceback|AssertionError|.*Error)" ;;
   conform) mj "source /opt/ros/jazzy/setup.bash && python3 -u twin/conformance.py $*" ;;
   smoke) mj "source /opt/ros/jazzy/setup.bash && python3 -u twin/smoke_test.py $*" ;;
   up) up "${1:-0}" ;;
