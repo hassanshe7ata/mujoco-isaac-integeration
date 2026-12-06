@@ -7,6 +7,7 @@
 #   ./run.sh isaac [--no-wrist] [--view overview|closeup]
 #                                   the Isaac Sim window replicating the stack (either command may start first)
 #   ./run.sh serve [seed]           the twin as a service: headless stack + /twin/reset, /twin/status, /twin/episode_result, /twin/health
+#   ./run.sh conform [seconds]      check the running twin against contract/twin_contract.yaml
 #   ./run.sh up [seed]              headless stack only (used by the agent)
 #   ./run.sh down                   stop the stack
 #   ./run.sh test                   offline MuJoCo tests of the model, table area, parts and physics
@@ -165,6 +166,7 @@ case "$cmd" in
     echo "controller URDF exported: build/stack/data/urdf/fr3.urdf" ;;
   stack) stack "$@" ;;
   isaac) isaac_window "$@" ;;
+  conform) mj "source /opt/ros/jazzy/setup.bash && python3 -u twin/conformance.py $*" ;;
   smoke) mj "source /opt/ros/jazzy/setup.bash && python3 -u twin/smoke_test.py $*" ;;
   up) up "${1:-0}" ;;
   serve)  # the twin as a service: stack headless + /twin/* interface; reset by /twin/reset (twin/twin_node.py)

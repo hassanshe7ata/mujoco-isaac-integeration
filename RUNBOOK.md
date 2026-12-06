@@ -55,6 +55,7 @@ scripts/isaac.sh           # optional: the Isaac window beside it
 
 Python: `twin/twin_client.py` (`TwinClient().reset(seed)`, `.status()`, `.episode_result()`, `.health()`). The stack needs
 ROS domain 89 and `config/cyclone_lo.xml`. Do not run `scripts/stack.sh` at the same time (same containers).
+`./run.sh conform` checks the running twin against the contract (types, QoS, rates, ages, interfaces; exit code 1 on a FAIL; report in `output/conformance.json`).
 `twin/agent.py` (host) restarts the stack for the node; the contract is `contract/twin_contract.yaml`.
 
 ## Other scripts

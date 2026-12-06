@@ -1,3 +1,4 @@
+# Rates are measured headless (5 Dec 2026, serve.sh); they fall to ~700 Hz with the Isaac window open, and the checker fails below half.
 # Twin contract v0.2 (DRAFT: entries with status: unverified have not been measured or tested).
 # Single source of truth for what any stack may rely on. The conformance checker and the docs are generated from it.
 contract_version: "0.2"
@@ -9,9 +10,9 @@ ros:
   time: wall                                # no /clock; stamps are wall time
 
 state:                                      # published by the physics side, 8 values: 7 arm joints + 1 gripper
-  - {name: /franka/joint_states,          type: sensor_msgs/JointState, qos: {reliability: reliable},    rate_hz: 700, max_age_ms: 10, note: "7 arm joints fr3_joint1..7"}
+  - {name: /franka/joint_states,          type: sensor_msgs/JointState, qos: {reliability: reliable},    rate_hz: 1000, max_age_ms: 10, note: "7 arm joints fr3_joint1..7"}
   - {name: /franka_gripper/joint_states,  type: sensor_msgs/JointState, qos: {reliability: reliable},    rate_hz: 97,  max_age_ms: 10, note: "fingers; opening = sum of both"}
-  - {name: /joint_states,                 type: sensor_msgs/JointState, qos: {reliability: reliable},    rate_hz: 100, max_age_ms: 10, status: unverified, note: "arm + fingers merged; what local_vla_node reads"}
+  - {name: /joint_states,                 type: sensor_msgs/JointState, qos: {reliability: reliable},    rate_hz: 1000, max_age_ms: 10, note: "arm + fingers merged; what local_vla_node reads"}
   - {name: /current_pose,                 type: geometry_msgs/PoseStamped, qos: {reliability: best_effort}, rate_hz: 250, max_age_ms: 10}
   - {name: /mj/body_tf,                   type: tf2_msgs/TFMessage,     qos: {reliability: best_effort}, rate_hz: 30,  max_age_ms: 20, optional: true, note: "only while the Isaac window runs. For recording use /tf object/<part> (loose-part poses) plus joint states; body poses are derived"}
 
