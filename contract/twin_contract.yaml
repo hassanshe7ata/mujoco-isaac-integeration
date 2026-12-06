@@ -34,6 +34,5 @@ replay:                                     # TO BUILD: stage 2 of recording. No
   input: "recorded joint states (8) + /mj/body_tf, original stamps"
   output: "RGB frames, original stamps + frame index"
   cameras:
-    - {name: /camera/d405/color/image_raw, frame: wrist,  width: 848, height: 480, intrinsics: "see camera note"}
+    - {name: /camera/d405/color/image_raw, frame: wrist,  width: 848, height: 480, fx: 446.8, fy: 446.8, cx: 424, cy: 240, note: "D405 datasheet 87 deg, not a per-unit calibration"}
     - {name: /camera/d435/color/image_raw, frame: overhead (environment camera), width: 640, height: 480, fx: 615}
-  camera_note: "OPEN: scene.yaml uses D435 datasheet values (fx=fy=612.3, 69.4 deg) for the wrist; owner says they match the D405. Needs the unit's camera_info."

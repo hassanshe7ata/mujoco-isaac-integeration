@@ -80,9 +80,8 @@ the removed headless camera mirror. Remote desktop lag was not measured.
 
 ### Camera and looks
 
-12. Wrist lens: D435 datasheet values (848x480, fx = fy = 612.3) on the D405 body mesh; pose fitted by eye to your
-    reference view with the earlier, wider lens. Environment camera position is a recommendation: see
-    [CAMERAS.md](CAMERAS.md).
+12. Wrist lens: D405 datasheet values (848x480, 87 deg, fx = fy = 446.8), not a per-unit calibration; pose fitted by eye to your
+    reference view. Environment camera position is a recommendation: see [CAMERAS.md](CAMERAS.md).
 13. Colours, textures, lamp size and brightness were chosen by eye.
 
 ### Setup

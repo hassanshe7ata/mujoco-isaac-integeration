@@ -22,12 +22,12 @@ appearance:                          # looks only (Isaac); physics is untouched
     hand_3: [0.92, 0.92, 0.92]                 # the Franka Hand shell is dark in the MuJoCo model, white on your robot
     custom_camera_holder: [0.92, 0.92, 0.92]   # white camera holder, as on your robot
 
-camera:                              # wrist camera: the lab's RealSense D435 colour lens (69.4 x 42.5 deg); D405 body mesh kept
+camera:                              # wrist camera: RealSense D405 (87 x 58 deg datasheet), as in the archived copy
   body: hand
   width: 848
   height: 480
-  fx: 612.3                          # [datasheet] D435 colour at 848x480; use your unit's camera_info when you have it
-  fy: 612.3
+  fx: 446.8                          # [datasheet] D405 colour 87 deg horizontal at 848x480 (424/tan 43.5 deg); replace with your unit's camera_info
+  fy: 446.8
   cx: 424.0
   cy: 240.0
   optical_xyz: [0.0434, -0.0083, 0.0599]             # ROS optical frame in the hand

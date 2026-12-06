@@ -1,11 +1,11 @@
 # Cameras
 
-## Wrist camera: RealSense D435 lens, D405 body mesh
+## Wrist camera: RealSense D405
 
 | | Value |
 |---|---|
-| Colour image | 848 x 480, fx = fy = 612.3, centre (424, 240), no distortion |
-| Field of view | 69.4 x 42.8 deg (D435 colour datasheet: 69.4 x 42.5) |
+| Colour image | 848 x 480, fx = fy = 446.8, centre (424, 240), no distortion |
+| Field of view | 87 x 58 deg (D405 colour datasheet) |
 | Mounting | unchanged: fixed to the hand, at the pose fitted earlier to your reference view |
 | Where to change | `config/scene.yaml` (`camera:`) |
 
@@ -13,11 +13,8 @@ Names in code and topics still say `d405`. These are datasheet values: replace t
 
 ![Wrist view before and after](camera_wrist_d435.png)
 
-* The view is about 1.4 times more zoomed. **While the peg is carried over the block, it now hides the hole** in the
-  wrist view, which makes the environment camera more important. The mount pose was fitted with the wider lens to a
-  drawing-style reference; a photo taken by your real D435 on the arm would settle the true pose.
-* A real D435 cannot measure depth this close (minimum about 0.1-0.28 m depending on resolution); the fingers are
-  about that near. The simulated depth is ideal. Use colour for the wrist view.
+* The mount pose was fitted by eye to a drawing-style reference with this wide lens; a hand-eye calibration would settle it.
+* The simulated depth is ideal; use colour for the wrist view.
 
 ## Environment camera: framing the work table
 

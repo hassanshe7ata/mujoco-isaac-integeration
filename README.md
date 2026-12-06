@@ -2,7 +2,7 @@
 
 * **Physics and control: the ASU-FR3 stack**, unchanged: its identified MuJoCo model `v9f` (arm + fin-ray gripper),
   CRISP Cartesian impedance controller, safety gate and Franka gripper actions, headless, with RViz optional.
-* **Isaac Sim replicates it**, with no physics: the lab room, the robot, the parts, the wrist camera (D435 lens) and an environment camera.
+* **Isaac Sim replicates it**, with no physics: the lab room, the robot, the parts, the wrist camera (D405 lens) and an environment camera.
 * This project adds the lab's table area and parts, a scripted CRISP peg-in-hole and manual control.
 * **One mode:** MuJoCo headless, RViz window, Isaac Sim window. Nothing is recorded; recording is archived in
   `~/Desktop/mujoco-isaac-recording-archive` for the VLA stack integration.
