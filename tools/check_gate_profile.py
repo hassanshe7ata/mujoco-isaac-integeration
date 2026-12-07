@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Safety-factor check of the safety gate's trip thresholds (read-only): is each threshold at most (Franka's own limit) / FACTOR?
 
-    python3 tools/check_gate_profile.py [--factor 1.5]
-Rule (owner, 7 Dec 2026): the parameters that may be loosened keep a safety factor of at least 1.5 against the ORIGINAL Franka condition before tripping,
-i.e. threshold <= franka_limit / 1.5. References come from the pinned ASU-FR3 config (build/asu/config/lab_config.py: REFLEX_FORCE, REFLEX_TORQUE = the real
+    python3 tools/check_gate_profile.py [--factor 1.1]
+Rule (owner, 7 Dec 2026): the parameters that may be loosened keep a safety factor of at least 1.1 (the owner first said 1.5, then corrected it to 1.1) against the ORIGINAL Franka condition before tripping,
+i.e. threshold <= franka_limit / 1.1. References come from the pinned ASU-FR3 config (build/asu/config/lab_config.py: REFLEX_FORCE, REFLEX_TORQUE = the real
 arm's collision reflex; HEAT_GUARD joint_speed_limit = the joint speed limits). Parameters with no Franka reference are listed, not judged.
 """
 import argparse
@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--factor", type=float, default=1.5)
+    ap.add_argument("--factor", type=float, default=1.1)
     ap.add_argument("--config", default=str(ROOT / "build" / "asu" / "config" / "lab_config.py"))
     a = ap.parse_args()
     spec = importlib.util.spec_from_file_location("lab_config", a.config)
