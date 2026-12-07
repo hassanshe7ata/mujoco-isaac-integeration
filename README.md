@@ -23,6 +23,8 @@ Seed 0 is the nominal layout; other seeds randomise positions, block and spare o
 | [docs/CAMERAS.md](docs/CAMERAS.md) | wrist and environment camera settings and why |
 | [docs/ROS_INTERFACES.md](docs/ROS_INTERFACES.md) | `rqt_graph`, nodes, topics, QoS, message definitions, camera action graph |
 | [docs/SYSTEM_VERIFICATION.md](docs/SYSTEM_VERIFICATION.md) | what was tested, findings, design choices, open questions |
+| [docs/BEGINNERS_GUIDE.md](docs/BEGINNERS_GUIDE.md), [docs/COMPLETE_GUIDE.md](docs/COMPLETE_GUIDE.md) | the whole project from zero, and the full reference |
+| [fr3_vla_ws USER_GUIDE.md](https://github.com/hassanshe7ata/fr3_vla_ws/blob/main/USER_GUIDE.md) | the SmolVLA stack that uses this twin: recording, training, closed-loop evaluation |
 
 ## Quick start
 
