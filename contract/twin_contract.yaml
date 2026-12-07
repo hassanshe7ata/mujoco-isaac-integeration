@@ -34,8 +34,8 @@ lifecycle:                                  # implemented by twin/twin_node.py (
     type: std_msgs/String
     qos: {reliability: reliable, durability: transient_local}
     rate_hz: 2
-    json: "{state: READY|RESETTING|TRIPPED|DOWN, seed, request_id, gate: PASS|HOLD|TRIPPED|?, error, contract_version, stamp}"
-    note: "after /twin/reset, wait for state READY with the returned request_id"
+    json: "{state: READY|INITIALIZING|RESETTING|TRIPPED|DOWN, seed, request_id, gate: PASS|HOLD|TRIPPED|?, error, gripper_mm, init_ok, contract_version, stamp}"
+    note: "after /twin/reset, wait for state READY with the returned request_id. READY means the hand is already open 60 mm (+-1.5 mm): the twin opens it itself after every start, the stack alone comes up closed"
   - name: /twin/episode_result
     type: std_srvs/srv/Trigger
     response: "success = result computed; message = JSON {success, depth_mm, tilt_deg, radial_mm, spare_parts_moved_mm, seed, gate}. Judged from the true peg pose: depth >= 20 mm, tilt <= 3 deg, bottom within hole clearance + 1.5 mm"

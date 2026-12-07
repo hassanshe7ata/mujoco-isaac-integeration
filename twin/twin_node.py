@@ -3,7 +3,8 @@
   /twin/reset            rcl_interfaces/srv/SetParameters   parameter "seed" (integer). Returns at once (accepted or not);
                                                             the stack restarts in 1-4 min: watch /twin/status for READY.
   /twin/episode_result   std_srvs/srv/Trigger               success = "result computed"; message = JSON, see evaluate().
-  /twin/status           std_msgs/String (JSON, 2 Hz, transient_local)   state READY|RESETTING|TRIPPED|DOWN, seed, gate...
+  /twin/status           std_msgs/String (JSON, 2 Hz, transient_local)   state READY|INITIALIZING|RESETTING|TRIPPED|DOWN, seed, gate, gripper_mm...
+                         (INITIALIZING: after each stack start the hand is opened to 60 mm; READY only then)
   /twin/health           std_msgs/String (JSON, 1 Hz)       per-topic rate / age / ok against contract/twin_contract.yaml
 
 The stack is restarted by the host agent (twin/agent.py); this node only talks to it through output/twin/*.json.
@@ -20,6 +21,8 @@ import rclpy
 import yaml
 from rcl_interfaces.msg import SetParametersResult  # noqa: F401  (documents the response type)
 from rcl_interfaces.srv import SetParameters
+from control_msgs.action import GripperCommand
+from rclpy.action import ActionClient
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from rosidl_runtime_py.utilities import get_message
 from std_msgs.msg import String
@@ -29,6 +32,9 @@ ROOT = Path(__file__).resolve().parents[1]
 RUN = ROOT / "output" / "twin"
 LAYOUT = ROOT / "build" / "stack" / "scripts" / "peg_scene.json"
 CONTRACT = ROOT / "contract" / "twin_contract.yaml"
+INIT_OPEN_MM = 60.0                # every episode starts with the hand open this wide (owner requirement; the stack itself comes up closed)
+INIT_TOL_MM = 1.5
+INIT_TIMEOUT_S = 20.0
 STALE_S = 2.0                      # no fresh joint state for this long (and not resetting): DOWN
 
 
@@ -87,6 +93,11 @@ class TwinNode:
         from tf2_msgs.msg import TFMessage
         n.create_subscription(TFMessage, "/tf", self.on_tf, 100)
         n.create_subscription(String, "/safety_gate/status", lambda m: setattr(self, "gate", m.data), best)
+        from sensor_msgs.msg import JointState
+        self.width_mm = None
+        n.create_subscription(JointState, "/franka_gripper/joint_states", lambda m: setattr(self, "width_mm", 1000.0 * float(sum(m.position[:2]))), best)
+        self.gripper_ac = ActionClient(n, GripperCommand, "/franka_gripper/gripper_action")
+        self.init = {"key": None, "done_key": None, "t0": 0.0, "sent": False, "ok": None}
         n.create_service(SetParameters, "/twin/reset", self.on_reset)
         n.create_service(Trigger, "/twin/episode_result", self.on_result)
         latched = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.TRANSIENT_LOCAL)
@@ -109,18 +120,42 @@ class TwinNode:
         p = self.probes.get("/franka/joint_states")
         return p is not None and p.times and time.time() - p.times[-1] < STALE_S
 
+    def initializing(self, agent):
+        """After every (re)start of the stack the hand is opened to INIT_OPEN_MM before the twin reports READY. Returns True while it is not done."""
+        key = (agent.get("request_id"), agent.get("since"))
+        i = self.init
+        if agent["state"] == "RESETTING" or not self.fresh() or self.width_mm is None:
+            return False
+        if i["done_key"] == key:
+            return False
+        if i["key"] != key:
+            i.update(key=key, t0=time.time(), sent=False, ok=None)
+        if not i["sent"] and self.gripper_ac.server_is_ready():
+            goal = GripperCommand.Goal()
+            goal.command.position = INIT_OPEN_MM / 2000.0                  # half the opening, metres
+            goal.command.max_effort = 20.0
+            self.gripper_ac.send_goal_async(goal)
+            i["sent"] = True
+        reached = abs(self.width_mm - INIT_OPEN_MM) <= INIT_TOL_MM
+        if i["sent"] and reached or time.time() - i["t0"] > INIT_TIMEOUT_S:
+            i.update(done_key=key, ok=bool(reached))
+            return False
+        return True
+
     def state(self, agent):
         if agent["state"] == "RESETTING":
             return "RESETTING"
         # agent UP or DOWN: what counts is whether the stack is really publishing
         if not self.fresh():
             return "DOWN"
-        return "TRIPPED" if self.gate_state() == "TRIPPED" else "READY"
+        if self.gate_state() == "TRIPPED":
+            return "TRIPPED"
+        return "INITIALIZING" if self.initializing(agent) else "READY"
 
     def publish_status(self):
         a = self.agent()
         s = {"state": self.state(a), "seed": a.get("seed"), "request_id": a.get("request_id"), "gate": self.gate_state(),
-             "error": a.get("error"), "contract_version": self.contract["contract_version"], "stamp": time.time()}
+             "error": a.get("error"), "gripper_mm": None if self.width_mm is None else round(self.width_mm, 1), "init_ok": self.init["ok"], "contract_version": self.contract["contract_version"], "stamp": time.time()}
         self.status_pub.publish(String(data=json.dumps(s)))
 
     def publish_health(self):
