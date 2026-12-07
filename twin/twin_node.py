@@ -3,7 +3,7 @@
   /twin/reset            rcl_interfaces/srv/SetParameters   parameter "seed" (integer). Returns at once (accepted or not);
                                                             the stack restarts in 1-4 min: watch /twin/status for READY.
   /twin/episode_result   std_srvs/srv/Trigger               success = "result computed"; message = JSON, see evaluate().
-  /twin/status           std_msgs/String (JSON, 2 Hz, transient_local)   state READY|INITIALIZING|RESETTING|TRIPPED|DOWN, seed, gate, gripper_mm...
+  /twin/status           std_msgs/String (JSON, 2 Hz, transient_local)   state READY|INITIALIZING|RESETTING|TRIPPED|DOWN, seed, gate, gripper_mm, layout{block_xy, peg_xy}...
                          (INITIALIZING: after each stack start the hand is opened to 60 mm; READY only then)
   /twin/health           std_msgs/String (JSON, 1 Hz)       per-topic rate / age / ok against contract/twin_contract.yaml
 
@@ -156,6 +156,9 @@ class TwinNode:
         a = self.agent()
         s = {"state": self.state(a), "seed": a.get("seed"), "request_id": a.get("request_id"), "gate": self.gate_state(),
              "error": a.get("error"), "gripper_mm": None if self.width_mm is None else round(self.width_mm, 1), "init_ok": self.init["ok"], "contract_version": self.contract["contract_version"], "stamp": time.time()}
+        lay = (read_json(LAYOUT) or {}).get("layout")                      # where the parts are: for oracle tools (step tracker), not for policies
+        if lay:
+            s["layout"] = {"block_xy": lay["block"]["xy"], "peg_xy": lay["peg"]["xy"]}
         self.status_pub.publish(String(data=json.dumps(s)))
 
     def publish_health(self):
