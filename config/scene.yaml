@@ -5,7 +5,7 @@
 physics:
   # The robot model, controllers and safety limits are the ASU-FR3 repository's, fetched by ./run.sh setup into build/asu
   asu_repo: https://github.com/MohamedMSamy/ASU-FR3.git
-  asu_commit: d281737
+  asu_commit: fac2878
   model: build/asu/models/fr3_fric_gravcomp_v9f.xml   # v8f identified arm + custom fin-ray gripper
   scene: build/asu/models/scene_fric_gravcomp_v9f.xml
   timestep: 0.001
