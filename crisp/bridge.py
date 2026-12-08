@@ -3,7 +3,7 @@
 Listens to the stack's joint states, gripper joints and loose-part poses, computes the body poses with the same MuJoCo
 model, and publishes them on /mj/body_tf at 30 Hz for isaac/live_view.py. It sends nothing to the robot, so it works
 the same whether the RViz marker or the script is driving. It keeps running while the stack is stopped and restarted
-(a new seed moves the block: the staged layout is read again). Stamps are the joint states' own stamps.
+(a new seed moves the plate: the staged layout is read again). Stamps are the joint states' own stamps.
 """
 import argparse
 import json

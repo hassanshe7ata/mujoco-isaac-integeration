@@ -48,8 +48,8 @@ def main():
     adr = lambda name: model.jnt_qposadr[ident(joint, name)]
     arm = [adr(n) for n in C.JOINT_NAMES]
     fingers = [adr("fr3_finger_joint1"), adr("fr3_finger_joint2")]
-    parts = {n: adr(n + "_free") for n in ["peg", *[s["name"] for s in CFG["layout"]["spares"]]]}
-    block = ident(body, "block")
+    parts = {n: adr(n + "_free") for n in CFG["layout"]["pegs"]}
+    plate = ident(body, "plate")
 
     with L.session(a, "peg_viewer.py") as (r, _):
         from rclpy.qos import QoSProfile, ReliabilityPolicy
@@ -83,7 +83,7 @@ def main():
                 if busy.acquire(blocking=False):
                     try:
                         if action == "grasp":
-                            ok = hand.grasp(2 * CFG["peg"]["radius"], CFG["task"]["grip_force"])
+                            ok = hand.grasp(2 * next(p for p in CFG["pegs"] if p["name"] == CFG["layout"]["target"])["radius"], CFG["task"]["grip_force"])
                             print("GRIPPER grasp", "holding a peg" if ok else "closed on nothing or something else", flush=True)
                         else:
                             hand.move(CFG["task"]["open_width"])
@@ -106,7 +106,9 @@ def main():
         start = r.target_pose
         data.mocap_pos[mocap] = start.position
         data.mocap_quat[mocap] = np.roll(RVIZ_GOAL.marker_quat(start.orientation), 1)       # xyzw -> wxyz
-        model.body_pos[block][:2] = CFG["layout"]["block"]["xy"]
+        model.body_pos[plate][:2] = CFG["layout"]["plate"]["xy"]
+        a = np.radians(CFG["layout"]["plate"]["yaw_deg"]) / 2
+        model.body_quat[plate] = [np.cos(a), 0.0, 0.0, np.sin(a)]
 
         with mujoco.viewer.launch_passive(model, data, key_callback=key, show_left_ui=False, show_right_ui=False) as viewer:
             with viewer.lock():

@@ -13,11 +13,11 @@ SHAPES = {int(mujoco.mjtGeom.mjGEOM_MESH): "mesh", int(mujoco.mjtGeom.mjGEOM_BOX
 
 def export_model(world, path):
     m = world.m
-    task_bodies = {world.block} | {world.ident(mujoco.mjtObj.mjOBJ_BODY, n) for n in world.parts}
+    task_bodies = {world.plate} | {world.ident(mujoco.mjtObj.mjOBJ_BODY, n) for n in world.parts}
     geoms, arrays = [], {}
     for g in range(m.ngeom):
         body = int(m.geom_bodyid[g])
-        visual = (m.geom_group[g] == 2 and body != 0) or body in task_bodies
+        visual = m.geom_group[g] == 2 and body != 0             # robot visuals; task parts: only their CAD meshes (collision is group 3)
         kind = SHAPES.get(int(m.geom_type[g]))
         if not visual or kind is None:
             continue

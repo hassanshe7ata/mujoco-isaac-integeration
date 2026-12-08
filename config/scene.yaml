@@ -43,39 +43,60 @@ environment_camera:                  # fixed camera framing the work table: in f
 static:                              # the table area itself is generated from config/lab_config.yaml (mj/lab_geometry.py)
   table_friction: 0.6                # [assumed] all fixed surfaces
 
-peg:                                 # [assumed] red cylinder
-  radius: 0.0125
-  length: 0.080
-  mass: 0.050
-  friction: 0.4                      # against block and table; the finger pads (1.0) still set the grip friction
-  xy: [0.45, -0.10]                  # nominal place on the side table
-  rgba: [0.62, 0.02, 0.02, 1.0]
+# Parts (8 Dec 2026): the lab's CAD parts in assets/parts_v2 (STL, millimetres), replacing the earlier assumed red peg, blue block
+# and spare pegs (their STLs stay in assets/parts, their recordings in the VLA stack's data/). Collision shapes are built from the
+# numbers below (mj/world.py); the STLs are drawn. Frames: each peg STL has its axis on z, bottom face at z = 0; the plate STL has its
+# bottom-left corner at the origin, bottom face at z = 0.
+pegs:                                # [measured] CAD sizes; [assumed] masses (solid PLA, 1.24 g/cm3) and friction
+  - {name: peg_red,    colour: red,    stl: A1_red_cyl25.stl,    radius: 0.0125, length: 0.032, mass: 0.019, rgba: [0.62, 0.02, 0.02, 1.0]}
+  - {name: peg_blue,   colour: blue,   stl: A2_blue_cyl30.stl,   radius: 0.0150, length: 0.038, mass: 0.033, rgba: [0.02, 0.10, 0.62, 1.0]}
+  - {name: peg_grey,   colour: grey,   stl: B2_grey_cyl36.stl,   radius: 0.0180, length: 0.030, mass: 0.038, rgba: [0.42, 0.42, 0.44, 1.0]}
+  - {name: peg_orange, colour: orange, stl: C1_orange_cyl20.stl, radius: 0.0100, length: 0.041, mass: 0.016, rgba: [0.95, 0.38, 0.02, 1.0]}
+peg_friction: 0.4                    # [assumed] against plate and table; the finger pads (1.0) set the grip friction
+peg_bottom_chamfer: 0.0015           # [measured] 45 deg on every peg's bottom edge (guides it into the hole); the 1 mm top chamfer is drawn only
 
-block:                               # [assumed] blue block with a through hole, fixed to the table
-  size: [0.080, 0.080, 0.040]
-  hole_radius: 0.0135                # 1.0 mm radial clearance
-  chamfer: 0.0015
-  segments: 48                       # convex wedges that form the hole (multiple of 8)
+plate:                               # the sorting plate with one blind hole per peg, fixed to the table
+  stl: plate_D.stl
+  size: [0.0826, 0.0932, 0.020]      # [measured] x y z of the STL
+  floor: 0.002                       # [measured] the holes are blind: 18 mm deep, 2 mm floor
+  chamfer: 0.002                     # [measured] 45 deg entry chamfer
+  holes:                             # [measured] centre in the STL frame (m) and CAD diameter; one per peg
+    peg_orange: {xy: [0.0161, 0.0690], diameter: 0.0202}
+    peg_grey:   {xy: [0.0584, 0.0690], diameter: 0.0364}
+    peg_blue:   {xy: [0.0215, 0.0214], diameter: 0.0308}
+    peg_red:    {xy: [0.0637, 0.0214], diameter: 0.0256}
+  min_clearance: 0.0005              # simulation only (owner, 8 Dec): every hole radius >= peg radius + this; the CAD fits are 0.1-0.4 mm
+  segments: 64                       # convex wedges per hole (multiple of 8)
   friction: 0.3
-  xy: [0.50, 0.09]                   # nominal place on the side table
+  xy: [0.50, 0.09]                   # nominal place (plate centre) on the side table
   yaw_deg: 15.0
-  rgba: [0.0, 0.045, 0.62, 1.0]
+  rgba: [0.70, 0.05, 0.04, 1.0]      # red (owner, 8 Dec)
 
-parts:                               # on the side table: seed 0 = nominal, other seeds randomise place and orientation
+parts:                               # on the side table: seed 0 = nominal, other seeds randomise places, plate yaw and the target peg
   area: {x: [0.36, 0.62], y: [-0.22, 0.22]}   # part centres; inside the side table and the ASU workspace
-  min_gap: 0.13                      # between part centres, room for the open fin-ray hand
-  spares:                            # [assumed] loose parts, same size, mass and friction as the red peg
-    - {name: spare_peg_green, xy: [0.58, -0.16], yaw_deg: 35.0, lying: true, rgba: [0.01, 0.30, 0.05, 1.0]}
-    - {name: spare_peg_yellow, xy: [0.38, 0.17], yaw_deg: -60.0, lying: false, rgba: [0.75, 0.50, 0.01, 1.0]}
+  min_gap: 0.11                      # between part centres, room for the open fin-ray hand (the plate counts as one part)
+  nominal_xy:                        # seed 0
+    peg_red: [0.45, -0.10]
+    peg_blue: [0.58, -0.16]
+    peg_grey: [0.38, 0.17]
+    peg_orange: [0.60, 0.20]
+  nominal_target: peg_red
 
 task:
-  grasp_above_peg_bottom: 0.065      # height of the TCP (between the pads; tips 25 mm further) on the 80 mm peg
-  insert_depth: 0.030
+  instruction: "put the {colour} peg in its hole"   # per episode, {colour} = the target peg's colour
+  grasp_above_peg_top: 0.006         # TCP height above the peg's top: the pads (18 mm either side of the TCP) hold its top 12 mm
+  tip_clearance: 0.002               # the fingertips (25 mm below the TCP) stay this far above the plate while inserting
+  tcp_to_tip: 0.025                  # [measured] fin-ray fingertip below the TCP (model v9f)
+  max_insert_depth: 0.017            # never deeper than this while held (hole depth 18 mm)
   grip_force: 20.0                   # N per finger
-  open_width: 0.060
+  open_width: 0.060                  # wide enough for the 36 mm grey peg
   randomize_grasp_yaw_deg: 25.0      # +/- hand yaw around crisp.yaw_deg for seed > 0
-  success_depth: 0.020
+  success_depth: 0.006               # owner (8 Dec): insert while held, release; success = seated >= 6 mm
   success_tilt_deg: 3.0
+  corrections:                       # scripted mistake + recovery episodes (crisp/peg_task.py): seeds in [first, first + count)
+    first_seed: 500
+    count: 100
+    kinds: [missed_grasp, high_grasp, beside_hole, overshoot]   # one per episode, chosen by seed
 
 crisp:                               # the task as run through the ASU-FR3 stack (CRISP Cartesian impedance controller)
   yaw_deg: 0.0                       # hand pointing down, facing forward over the side table

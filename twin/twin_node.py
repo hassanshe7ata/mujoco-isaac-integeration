@@ -3,7 +3,7 @@
   /twin/reset            rcl_interfaces/srv/SetParameters   parameter "seed" (integer). Returns at once (accepted or not);
                                                             the stack restarts in 1-4 min: watch /twin/status for READY.
   /twin/episode_result   std_srvs/srv/Trigger               success = "result computed"; message = JSON, see evaluate().
-  /twin/status           std_msgs/String (JSON, 2 Hz, transient_local)   state READY|INITIALIZING|RESETTING|TRIPPED|DOWN, seed, gate, gripper_mm, layout{block_xy, peg_xy}...
+  /twin/status           std_msgs/String (JSON, 2 Hz, transient_local)   state READY|INITIALIZING|RESETTING|TRIPPED|DOWN, seed, gate, gripper_mm, layout{target, instruction, mistake, plate_xy, plate_yaw_deg, hole_xy, peg_xy, pegs}...
                          (INITIALIZING: after each stack start the hand is opened to 60 mm; READY only then)
   /twin/health           std_msgs/String (JSON, 1 Hz)       per-topic rate / age / ok against contract/twin_contract.yaml
 
@@ -31,6 +31,9 @@ from std_srvs.srv import Trigger
 ROOT = Path(__file__).resolve().parents[1]
 RUN = ROOT / "output" / "twin"
 LAYOUT = ROOT / "build" / "stack" / "scripts" / "peg_scene.json"
+import sys  # noqa: E402
+sys.path.insert(0, str(ROOT / "mj"))
+from parts import hole_world, instruction, judge  # noqa: E402
 CONTRACT = ROOT / "contract" / "twin_contract.yaml"
 INIT_OPEN_MM = 60.0                # every episode starts with the hand open this wide (owner requirement; the stack itself comes up closed)
 INIT_TOL_MM = 1.5
@@ -158,7 +161,12 @@ class TwinNode:
              "error": a.get("error"), "gripper_mm": None if self.width_mm is None else round(self.width_mm, 1), "init_ok": self.init["ok"], "contract_version": self.contract["contract_version"], "stamp": time.time()}
         lay = (read_json(LAYOUT) or {}).get("layout")                      # where the parts are: for oracle tools (step tracker), not for policies
         if lay:
-            s["layout"] = {"block_xy": lay["block"]["xy"], "peg_xy": lay["peg"]["xy"]}
+            cfg = read_json(LAYOUT)
+            hole_xy, _ = hole_world(cfg, lay, lay["target"])
+            s["layout"] = {"target": lay["target"], "instruction": instruction(cfg, lay), "mistake": lay.get("mistake"),
+                           "plate_xy": lay["plate"]["xy"], "plate_yaw_deg": lay["plate"]["yaw_deg"],
+                           "hole_xy": [round(float(v), 5) for v in hole_xy], "peg_xy": lay["pegs"][lay["target"]]["xy"],
+                           "pegs": {k: v["xy"] for k, v in lay["pegs"].items()}}
         self.status_pub.publish(String(data=json.dumps(s)))
 
     def publish_health(self):
@@ -198,30 +206,18 @@ class TwinNode:
                 self.start.setdefault(name, pose)
 
     def evaluate(self):
-        """Same criteria as crisp/peg_task.py without its 'lifted' flag: depth >= success_depth, tilt <= success_tilt_deg,
-        bottom within hole_radius - peg radius + 1.5 mm of the hole axis. Positions: base frame (MuJoCo frame)."""
+        """mj/parts.py judge(): the episode's target peg seated in its hole (true poses, MuJoCo frame), same as the demonstrator."""
         cfg = read_json(LAYOUT)
-        if cfg is None or "peg" not in self.parts:
+        if cfg is None:
             return None
-        from scipy.spatial.transform import Rotation
-        peg, block, task = cfg["peg"], cfg["block"], cfg["task"]
-        position, quat = self.parts["peg"]
-        axis = Rotation.from_quat(quat).as_matrix()[:, 2]
-        bottom = position - axis * peg["length"] / 2
-        block_xy = np.array(cfg["layout"]["block"]["xy"])
-        depth = (block["size"][2] - bottom[2]) * 1000
-        radial = float(np.linalg.norm(bottom[:2] - block_xy) * 1000)
-        tilt = float(np.degrees(np.arccos(np.clip(abs(axis[2]), 0, 1))))
-        moved = [np.linalg.norm(self.parts[k][0] - self.start[k][0]) for k in self.parts if k != "peg"]
-        ok = bool(depth >= task["success_depth"] * 1000 and tilt <= task["success_tilt_deg"]
-                  and radial <= (block["hole_radius"] - peg["radius"] + 0.0015) * 1000)
-        return {"success": ok, "depth_mm": round(float(depth), 2), "tilt_deg": round(tilt, 2), "radial_mm": round(radial, 2),
-                "spare_parts_moved_mm": round(float(max(moved, default=0.0) * 1000), 2), "seed": cfg["seed"],
-                "gate": self.gate_state()}
+        r = judge(cfg, cfg["layout"], self.parts, self.start)
+        if r is not None:
+            r["gate"] = self.gate_state()
+        return r
 
     def on_result(self, req, res):
         r = self.evaluate()
-        res.success, res.message = (r is not None), json.dumps(r) if r else "no peg pose yet (stack not up?)"
+        res.success, res.message = (r is not None), json.dumps(r) if r else "no pose of the target peg yet (stack not up?)"
         return res
 
 

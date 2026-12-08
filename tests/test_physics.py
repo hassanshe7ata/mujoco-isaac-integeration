@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from control import Controller
+from parts import hole_world, peg_cfg, place_parts
 from world import World, build_xml, load_config
 
 G = 9.81
@@ -51,7 +52,7 @@ def test_peg_rests_on_table_with_its_weight(world):
         if world.peg in (world.m.geom_bodyid[c.geom1], world.m.geom_bodyid[c.geom2]):
             mujoco.mj_contactForce(world.m, world.d, i, force)
             total += force[0]
-    assert total == pytest.approx(world.cfg["peg"]["mass"] * G, rel=0.02)
+    assert total == pytest.approx(peg_cfg(world.cfg, world.cfg["parts"]["nominal_target"])["mass"] * G, rel=0.02)
 
 
 @pytest.mark.parametrize("angle_deg, slides", [(25.0, False), (37.0, True)])
@@ -128,16 +129,22 @@ def test_grip_holds_about_coulomb_force(world):
         w.m.body_gravcomp[w.peg] = 0.0
 
 
-@pytest.mark.parametrize("offset_mm, enters", [(0.0, True), (1.5, True), (4.0, False)])
+@pytest.mark.parametrize("offset_mm, enters", [(0.0, True), (0.5, True), (1.0, True), (4.5, False)])
 def test_hole_accepts_only_aligned_pegs(world, offset_mm, enters):
-    """1.0 mm clearance + 1.5 mm chamfer: a dropped peg goes in at 1.5 mm offset, not at 4 mm."""
-    b, p = world.cfg["block"], world.cfg["peg"]
-    place_peg(world, (b["xy"][0] + offset_mm / 1000, b["xy"][1], b["size"][2] + p["length"] / 2 + 0.001))
+    """0.5 mm clearance, 2 mm hole chamfer, 1.5 mm peg chamfer (red peg, plate): a FREE-dropped peg goes in up to 1 mm off the axis
+    and stays out at 4.5 mm. In between (1.5-3 mm) it tilts and wedges 6-12 mm deep, as a tight fit does when dropped off-axis;
+    the demonstrator holds the peg and servos it onto the axis before inserting."""
+    name = world.cfg["parts"]["nominal_target"]
+    layout = place_parts(world.cfg, 0)
+    world.reset(layout)
+    p = peg_cfg(world.cfg, name)
+    hole_xy, top = hole_world(world.cfg, layout, name)
+    place_peg(world, (hole_xy[0] + offset_mm / 1000, hole_xy[1], top + p["length"] / 2 + 0.001))
     run(world, 1.0)
     bottom = world.d.xpos[world.peg][2] - world.d.xmat[world.peg].reshape(3, 3)[2, 2] * p["length"] / 2
-    depth = b["size"][2] - bottom
+    depth = top - bottom
     # a misaligned peg may tip a few millimetres into the mouth, but it must not go in
-    assert (depth > 0.030) if enters else (depth < 0.010), f"depth {depth * 1000:.1f} mm"
+    assert (depth > 0.016) if enters else (depth < 0.006), f"depth {depth * 1000:.1f} mm"
 
 
 def test_stays_finite_under_random_commands(world):

@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "mj"))
 from parts import place_parts                       # noqa: E402
-from world import augment_model, load_config        # noqa: E402
+from world import PARTS_DIR, augment_model, load_config        # noqa: E402
 
 
 def main():
@@ -33,7 +33,11 @@ def main():
             shutil.copy2(s, d)
     (dst / "data" / "episodes").mkdir(parents=True, exist_ok=True)
     layout = place_parts(cfg, seed)
-    (dst / "models" / "fr3_peg_v9f.xml").write_text(augment_model(cfg, layout))
+    parts_dir = dst / "models" / "assets" / "parts_v2"            # the CAD parts next to the ASU meshes (meshdir="assets")
+    parts_dir.mkdir(parents=True, exist_ok=True)
+    for f in (ROOT / "assets" / "parts_v2").glob("*.stl"):
+        shutil.copy2(f, parts_dir / f.name)
+    (dst / "models" / "fr3_peg_v9f.xml").write_text(augment_model(cfg, layout).replace(PARTS_DIR, "parts_v2/"))
     scene = (ROOT / cfg["physics"]["scene"]).read_text()
     scene = scene.replace('<include file="fr3_fric_gravcomp_v9f.xml"/>', '<include file="fr3_peg_v9f.xml"/>')
     scene = scene.replace('<geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>',
@@ -50,8 +54,10 @@ def main():
     (dst / "models" / "scene_peg_view.xml").write_text(scene.replace("</mujoco>", target + "</mujoco>"))
     for f in (ROOT / "crisp").glob("peg_*.py"):
         shutil.copy2(f, dst / "scripts" / f.name)
+    shutil.copy2(ROOT / "mj" / "parts.py", dst / "scripts" / "peg_parts.py")      # layout, holes, verdict: shared with the twin
     (dst / "scripts" / "peg_scene.json").write_text(json.dumps({**cfg, "seed": seed, "layout": layout}))
-    print("STAGED seed", seed, "peg", layout["peg"]["xy"], "block", layout["block"], "grasp yaw", layout["grasp_yaw_deg"])
+    print("STAGED seed", seed, "target", layout["target"], "plate", layout["plate"], "mistake", layout["mistake"],
+          "grasp yaw", layout["grasp_yaw_deg"])
 
 
 if __name__ == "__main__":

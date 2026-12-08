@@ -9,7 +9,7 @@ import pytest
 from conftest import ROOT
 from export_model import export_model
 from lab_geometry import compute_layout, load_lab_config, table_area
-from parts import place_parts
+from parts import hole_radius, hole_world, peg_cfg, place_parts
 from world import ARM, FINGERS, World, camera_pose
 
 URDF = ET.parse(ROOT / "build" / "stack" / "data" / "urdf" / "fr3.urdf").getroot()          # ASU's, v9f hand
@@ -144,7 +144,8 @@ def test_masses_and_inertias_are_physical(world):
         i = np.sort(m.body_inertia[b])
         assert i[0] > 0 and i[0] + i[1] >= i[2] * (1 - 1e-6), mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, b)
     assert m.body_subtreemass[world.hand] == pytest.approx(0.756620 + 2 * 0.01007, abs=1e-5)      # ASU v9f values
-    assert m.body_mass[world.peg] == pytest.approx(world.cfg["peg"]["mass"])
+    for name in world.parts:
+        assert m.body_mass[world.ident(mujoco.mjtObj.mjOBJ_BODY, name)] == pytest.approx(peg_cfg(world.cfg, name)["mass"])
 
 
 def test_scene_starts_without_penetration(world):
@@ -154,15 +155,25 @@ def test_scene_starts_without_penetration(world):
         assert deepest > -5e-4, f"penetration {deepest * 1000:.2f} mm at width {width}"
 
 
-def test_hole_has_the_configured_radius(world):
-    b = world.cfg["block"]
-    centre = np.array([*b["xy"], b["size"][2] / 2])
-    group = np.array([1, 0, 0, 0, 0, 0], np.uint8)
+def test_holes_have_the_configured_radius(world):
+    """Every blind hole of the plate: the simulated radius (CAD radius widened to the minimum clearance), all the way round."""
+    cfg = world.cfg
+    layout = place_parts(cfg, 0)
+    world.reset(layout)
+    n = cfg["plate"]["segments"]
+    group = np.array([0, 0, 0, 1, 0, 0], np.uint8)                 # the plate's collision pieces are group 3
     geom = np.zeros(1, np.int32)
-    for angle in np.linspace(0, 2 * np.pi, 97)[:-1] + 0.013:      # not along the seams between wedges
-        direction = np.array([np.cos(angle), np.sin(angle), 0.0])
-        distance = mujoco.mj_ray(world.m, world.d, centre, direction, group, 1, world.peg, geom)
-        assert b["hole_radius"] - 1e-5 <= distance <= b["hole_radius"] / np.cos(np.pi / b["segments"]) + 1e-5
+    for name in world.parts:
+        hole_xy, top = hole_world(cfg, layout, name)
+        r = hole_radius(cfg, name)
+        assert r - peg_cfg(cfg, name)["radius"] >= cfg["plate"]["min_clearance"] - 1e-9
+        centre = np.array([*hole_xy, (cfg["plate"]["floor"] + top - cfg["plate"]["chamfer"]) / 2])
+        for angle in np.linspace(0, 2 * np.pi, 97)[:-1] + 0.013:  # not along the seams between wedges
+            direction = np.array([np.cos(angle), np.sin(angle), 0.0])
+            distance = mujoco.mj_ray(world.m, world.d, centre, direction, group, 1, -1, geom)
+            assert r - 1e-5 <= distance <= r / np.cos(np.pi / n) + 1e-5, (name, angle, distance)
+        down = mujoco.mj_ray(world.m, world.d, centre, np.array([0, 0, -1.0]), group, 1, -1, geom)
+        assert down == pytest.approx(centre[2] - cfg["plate"]["floor"], abs=1e-5), name      # blind: the floor is there
 
 
 def test_exported_visuals_cover_every_moving_body(world, tmp_path):
@@ -172,7 +183,7 @@ def test_exported_visuals_cover_every_moving_body(world, tmp_path):
     data = np.load(tmp_path / "model.npz")
     info = json.loads(str(data["info"]))
     drawn = {g["body"] for g in info["geoms"]}
-    expected = {f"fr3_link{i}" for i in range(8)} | {"hand", "leftfinger", "rightfinger", "block", *world.parts}
+    expected = {f"fr3_link{i}" for i in range(8)} | {"hand", "leftfinger", "rightfinger", "plate", *world.parts}
     assert expected <= drawn and count == len(info["geoms"])
     assert all(f"{g['mesh']}_v" in data for g in info["geoms"] if g["kind"] == "mesh")
 
@@ -232,8 +243,9 @@ def test_environment_camera_frames_the_work_table(cfg):
 
     for seed in range(300):
         layout = place_parts(cfg, seed)
-        points = [[*layout["peg"]["xy"], 0.08], [*layout["block"]["xy"], 0.04]] + [[*s["xy"], 0.02] for s in layout["spares"]]
-        points += [[*layout["peg"]["xy"], 0.19], [*layout["block"]["xy"], 0.19]]          # the grasp point while working
+        target = layout["pegs"][layout["target"]]["xy"]
+        points = [[*layout["plate"]["xy"], 0.02]] + [[*p["xy"], 0.04] for p in layout["pegs"].values()]
+        points += [[*target, 0.17], [*layout["plate"]["xy"], 0.17]]                     # the grasp point while working
         assert all(inside(p) for p in points), seed
     u, v = np.meshgrid(np.arange(4, w, 8), np.arange(4, h, 8))
     rays = np.outer((u.ravel() - w / 2) / f, right) - np.outer((v.ravel() - h / 2) / f, up) - back
@@ -248,22 +260,24 @@ def test_environment_camera_frames_the_work_table(cfg):
 
 def test_parts_are_placed_on_the_side_table(cfg):
     area, gap = cfg["parts"]["area"], cfg["parts"]["min_gap"]
-    yaws = []
+    yaws, targets = [], set()
     for seed in range(200):
         layout = place_parts(cfg, seed)
-        items = [layout["peg"], layout["block"], *layout["spares"]]
+        items = [layout["plate"], *layout["pegs"].values()]
         xy = np.array([i["xy"] for i in items])
         assert (xy[:, 0] >= area["x"][0]).all() and (xy[:, 0] <= area["x"][1]).all()
         assert (xy[:, 1] >= area["y"][0]).all() and (xy[:, 1] <= area["y"][1]).all()
         assert min(np.linalg.norm(xy[i] - xy[j]) for i in range(len(xy)) for j in range(i)) >= gap - 1e-4, seed
         assert layout == place_parts(cfg, seed)
-        yaws.append(layout["block"]["yaw_deg"])
+        yaws.append(layout["plate"]["yaw_deg"])
+        targets.add(layout["target"])
     assert min(yaws) < -150 and max(yaws) > 150
+    assert targets == {p["name"] for p in cfg["pegs"]}                                 # every peg is the target in some seed
 
 
 @pytest.mark.parametrize("seed", range(8))
 def test_parts_rest_where_they_are_put(seed):
-    """Standing or lying, every loose part stays put on the side table, without sinking, rolling or toppling."""
+    """Every peg stays put on the side table, without sinking, sliding or toppling."""
     w = World()
     w.reset(place_parts(w.cfg, seed), width=0.06)
     start = {n: w.d.qpos[a:a + 7].copy() for n, a in w.part_q.items()}
